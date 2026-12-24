@@ -1,0 +1,14 @@
+{
+ "nome": "Exemplo de estaca escavada de 1,00 m",
+ "metodo": "navfac", "modelo_kh": "constant", "verificacao": "SF", "SFcp": 2.0, "SFtp": 2.0,
+ "geometria": {"secao": "circular", "d": 1.0, "l": 12.0, "h": 0.0, "hz": 0.0, "tecnologia": "escavada"},
+ "camadas": [
+  {"nome": "Argila arenosa", "espessura": 6.0, "gamma": 18.5, "gamma_sat": 20.5, "nu": 0.35, "Eoed": 8.0, "Es": 17.0, "drenado": false, "phi": 24.5, "cu": 50, "alfa": 0.6, "beta_p": 0.30, "beta": 10, "k": 60, "E": 5.0, "coesivo": true},
+  {"nome": "Areia com finos", "gamma": 17.5, "gamma_sat": 19.5, "nu": 0.30, "Eoed": 21.0, "Es": 24.0, "drenado": true, "phi": 29.5, "beta_p": 0.45, "beta": 15, "k": 150, "nh": 4.5, "E": 15.5}],
+ "na": null, "peso_proprio": false,
+ "cargas": [{"nome": "Carga de projeto", "tipo": "design", "N": 1000, "Mx": 0, "My": 120, "Hx": 85, "Hy": 0},
+            {"nome": "Carga de serviço", "tipo": "service", "N": 800, "Mx": 0, "My": 80, "Hx": 60, "Hy": 0}],
+ "kdc": 1.0, "Nq": null, "Nc": null, "Np": 30, "slim": 25.0, "u_adm": 10.0,
+ "material": {"gamma": 25.0, "fck": 25, "fyk": 500}, "gama_c": 1.4, "gama_sa": 1.15,
+ "armadura": {"n": 18, "fi": 16.0, "cob": 60.0}
+}
