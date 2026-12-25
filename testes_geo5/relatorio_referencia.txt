@@ -1,0 +1,221 @@
+﻿	
+	
+	
+	
+	
+	
+	
+	
+	
+Pile verification
+Input data
+Data :	21/12/2026
+Settings
+Brasil
+Materials and standards
+Concrete structures :	NBR 6118-2014
+Partial factor on concrete :	1,40
+Circle pile shear :	simplified method
+Steel structures :	EN 1993-1-1 (EC3)
+Partial factor on bearing capacity of steel cross section :	γM0 = 1,00
+Timber structures :	EN 1995-1-1 (EC5)
+Partial factor for timber property :	γM = 1,30
+Modif. factor of load duration and moisture content :	kmod = 0,50
+Coeff. of effective width for shear stress :	kcr = 0,67
+Pile
+Verification methodology :	Safety factors (ASD)
+Analysis for drained conditions :	NAVFAC DM 7.2
+Load settlement curve :	linear (Poulos)
+Horizontal bearing capacity :	Elastic subsoil (p-y method)
+Safety factors			
+Permanent design situation			
+Safety factor for compressive pile :	SFcp =	2,00	[–]
+Safety factor for tensile pile :	SFtp =	3,00	[–]
+Basic soil parameters 
+No.	Name	Pattern	γ	ν
+			[kN/m3]	[–]
+1	Argila siltosa		18,00	0,35
+2	Areia media		19,00	0,30
+No.	Name	Pattern	Eoed	Edef	γsat	γs	n
+			[MPa]	[MPa]	[kN/m3]	[kN/m3]	[–]
+1	Argila siltosa		16,05	- 	19,00	- 	- 
+2	Areia media		53,85	- 	20,00	- 	- 
+No.	Name	Pattern	φef	δ	K	cu	α
+			[°]	[°]	[–]	[kPa]	[–]
+1	Argila siltosa		50,00	0,60	1,00	-	-
+2	Areia media		29,50	-	-	-	-
+Parameters of soils to compute modulus of subsoil reaction 
+No.	Name	Pattern	β
+			
+1	Argila siltosa		10,00
+2	Areia media		15,00
+Soil parameters
+Argila siltosa					
+Unit weight :	γ	=	18,00	kN/m3	
+Poisson's ratio :	ν	=	0,35		
+Oedometric modulus :	Eoed	=	16,05	MPa	
+Saturated unit weight :	γsat	=	19,00	kN/m3	
+Angle of dispersion :	β	=	10,00	°	
+Pile skin friction  :	δ	=	0,60	°	
+Coefficient of lateral stress  :	K	=	1,00		
+Angle of internal friction :	φef	=	50,00	°	
+ 
+Areia media					
+Unit weight :	γ	=	19,00	kN/m3	
+Poisson's ratio :	ν	=	0,30		
+Oedometric modulus :	Eoed	=	53,85	MPa	
+Saturated unit weight :	γsat	=	20,00	kN/m3	
+Angle of dispersion :	β	=	15,00	°	
+Angle of internal friction :	φef	=	29,50	°	
+
+ 
+Geometry
+Pile profile: circular 
+Dimensions
+Diameter	d	=	1,00	m
+Length	l	=	12,00	m
+Calculated cross-sectional characteristics
+Area	A	=	7,85E-01	m2
+Moment of inertia	I	=	4,91E-02	m4
+Location
+Off ground height	h	=	0,00	m
+Depth of finished grade	hz	=	0,00	m
+Technology: Bored piles
+Modulus of subsoil reaction assumed constant.
+Material of structure
+Unit weight γ = 23,00 kN/m3
+Analysis of concrete structures carried out according to the standard NBR 6118-2014.
+
+Concrete: C20
+Cylinder compressive strength	fck	=	20,00	MPa
+Tensile strength	fct,m	=	2,21	MPa
+Elasticity modulus	Ecm	=	25000,00	MPa
+Shear modulus	G	=	8900,00	MPa
+Longitudinal reinforcement: CA-50
+Yield strength	fyk	=	500,00	MPa
+Transverse reinforcement: CA-50
+Yield strength	fyk	=	500,00	MPa
+Geological profile and assigned soils
+No.	Thickness of layer	Depth	Assigned soil	Pattern
+	t [m]	z [m]		
+1	4,00	0,00 .. 4,00	Argila siltosa	
+2	-	4,00 .. ∞	Areia media	
+Load
+No.	Load		Name	Type	N	Mx	My	Hx	Hy
+	new	change			[kN]	[kNm]	[kNm]	[kN]	[kN]
+1	Yes		Load No. 1	Design	1000,00	0,00	120,00	85,00	0,00
+Global settings
+Analysis of vertical bearing capacity : analytical solution
+Analysis type : analysis for drained conditions
+Settings of the stage of construction
+Design situation : permanent
+Verification methodology : without reduction of soil parameters
+Verification No. 1 
+Verification of pile bearing capacity according to NAVFAC DM 7.2 - partial results
+Pile base bearing capacity:
+The soil under the base is cohesionless				
+Coefficient of bearing capacity	Nq	=	9,50	
+Area of pile transverse cross-section	Ap	=	7,85E-01	m2
+Pile shaft resistance:
+Depth	Thickness	cud	α	K	δ	σor	Rsi
+[m]	[m]	[kPa]	[–]	[–]	[°]	[kPa]	[kN]
+0,00	-	-	-	-	-	-	-
+1,00	1,00	-	-	1,00	0,60	9,00	0,30
+1,00	-	-	-	-	-	-	-
+4,00	3,00	-	-	1,00	0,60	18,00	1,78
+4,00	-	-	-	-	-	-	-
+12,00	8,00	-	-	1,26	22,13	18,00	232,24
+Verification of bearing capacity : NAVFAC DM 7.2
+Analysis carried out with automatic selection of the most unfavourable load cases.
+Factor determining critical depth kdc = 1,00
+Bearing capacity coefficient Nq was calculated.
+Bearing capacity coefficient Nc was calculated.
+
+Verification of compressive pile:
+Most unfavorable load case No. 1. (Load No. 1)
+Pile skin bearing capacity	Rs	=	234,31	kN
+Pile base bearing capacity	Rb	=	1671,33	kN
+ 				
+Pile bearing capacity	Rc	=	1905,64	kN
+Ultimate vertical force	Vd	=	1000,00	kN
+
+Safety factor = 1,91 < 2,00
+
+Pile bearing capacity is NOT SATISFACTORY
+Verification No. 1 
+Analysis of load settlement curve - input data
+Layer	Origin	End	Es
+No.	[m]	[m]	[MPa]
+1	0,00	4,00	15,00
+2	4,00	12,00	15,00
+Maximum pile settlement slim = 25,0 mm
+Analysis of load settlement curve - partial results
+Correction factor for pile compressibility	Ck	=	0,96	
+Correction factor for Poisson's ratio of soil	Cv	=	0,81	
+Сorrection factor for stiffness of bearing stratum	Cb	=	1,72	
+Base-load proportion for incompressible pile	β0	=	0,09	
+Proportion of applied load transferred to pile base	β	=	0,13	
+ 				
+Influence coefficients of settlement :				
+Basic - dependent on ratio l/d	I0	=	0,13	
+Correction factor for pile compressibility	Rk	=	1,02	
+Correction factor for finite depth of layer on a rigid base	Rh	=	1,00	
+Correction factor for Poisson's ratio of soil	Rv	=	0,92	
+Analysis of load settlement curve - results
+Load at the onset of mobilization of skin friction	Ryu	=	268,01	kN
+The settlement for the force Ryu	sy	=	2,2	mm
+Total resistance	Rc	=	611,93	kN
+Maximum settlement	slim	=	25,0	mm
+Verification No. 1 
+Input data to compute pile horizontal bearing capacity
+Analysis carried out with automatic selection of the most unfavourable load cases.
+Horizontal bearing capacity verified in the direction of maximum load effect.
+Distributions of internal forces and displacement of pile
+Pile displacements and internal forces distributions:
+Dist.	Modulus k	Displacement	Rotat.	Stress	Shear Force	Moment
+[m]	[MN/m3]	[mm]	[mRad]	[kPa]	[kN]	[kNm]
+0.00 	0.00 	-2.12 	0.30 	23.54 	-85.00 	-120.00 
+0.60 	11.09 	-1.93 	0.35 	21.38 	-71.51 	-73.11 
+1.20 	11.09 	-1.71 	0.37 	18.97 	-59.40 	-33.91 
+1.80 	11.09 	-1.48 	0.38 	16.46 	-48.76 	-1.54 
+2.40 	11.09 	-1.26 	0.37 	13.94 	-39.65 	24.91 
+3.00 	11.09 	-1.04 	0.36 	11.50 	-32.02 	46.34 
+3.60 	11.09 	-0.83 	0.33 	9.21 	-25.82 	63.62 
+4.20 	39.07 	-0.64 	0.30 	25.08 	-16.97 	77.15 
+4.80 	39.07 	-0.48 	0.26 	18.61 	-3.91 	83.22 
+5.40 	39.07 	-0.34 	0.22 	13.09 	5.55 	82.57 
+6.00 	39.07 	-0.22 	0.18 	8.51 	11.99 	77.17 
+6.60 	39.07 	-0.12 	0.14 	4.81 	15.94 	68.68 
+7.20 	39.07 	-0.05 	0.11 	1.89 	17.92 	58.43 
+7.80 	39.07 	0.01 	0.08 	-0.35 	18.35 	47.49 
+8.40 	39.07 	0.05 	0.06 	-2.05 	17.60 	36.65 
+9.00 	39.07 	0.09 	0.05 	-3.33 	15.97 	26.54 
+9.60 	39.07 	0.11 	0.04 	-4.31 	13.66 	17.62 
+10.20 	39.07 	0.13 	0.03 	-5.08 	10.84 	10.25 
+10.80 	39.07 	0.15 	0.03 	-5.73 	7.59 	4.70 
+11.40 	39.07 	0.16 	0.02 	-6.33 	3.97 	1.21 
+12.00 	39.07 	0.18 	0.02 	-6.91 	0.00 	0.00 
+Maximum internal force and deformation :
+Pile head displacement	=	-2,1	mm
+Max. pile displacement	=	2,1	mm
+Max. shear force	=	85,00	kN
+Maximum moment	=	120,00	kNm
+Verification of cross section in bending and compression:
+Cross-section: circular, d = 1,00 m
+Reinforcement - 6 pc bars 30,0 mm; cover 40,0 mm
+Type of structure (reinforcement ratio) : column
+Reinforcement ratio ρ = 0,540 % > 0,400 % = ρmin
+Load : NSd = 1000,00 kN (compression) ; MSd = 120,00 kNm
+Bearing capacity : NRd = 7627,32 kN; MRd = 915,28 kNm
+Designed pile reinforcement is SATISFACTORY
+Verification of cross section in shear:
+Ultimate shear force: VRd = 466,75 kN > 85,00 kN = VEd
+Cross-section is SATISFACTORY.
+Reinforcement drawing
+
+	1
+[GEO5 - Pile (32 bit) | version 5.2024.120.0 | Copyright © 2024 Fine spol. s r.o. All Rights Reserved | www.finesoftware.eu]
+	1
+[GEO5 - Pile (32 bit) | version 5.2024.120.0 | Copyright © 2024 Fine spol. s r.o. All Rights Reserved | www.finesoftware.eu]
+	1
+[GEO5 - Pile (32 bit) | version 5.2024.120.0 | Copyright © 2024 Fine spol. s r.o. All Rights Reserved | www.finesoftware.eu]
