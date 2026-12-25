@@ -1,0 +1,106 @@
+{
+  "nome": "Estaca escavada em argila",
+  "metodo": "tomlinson",
+  "modelo_kh": "vesic",
+  "verificacao": "LS",
+  "SFcp": 2.0,
+  "SFtp": 2.0,
+  "geometria": {
+    "secao": "circular",
+    "d": 0.5,
+    "l": 15,
+    "h": 0.0,
+    "hz": 0.0,
+    "tecnologia": "escavada",
+    "eta_g": 0.9
+  },
+  "camadas": [
+    {
+      "nome": "Argila mole",
+      "gamma": 18.0,
+      "gamma_sat": 20.0,
+      "nu": 0.4,
+      "Eoed": 4,
+      "Es": 5,
+      "beta": 10,
+      "k": 60,
+      "nh": 4.5,
+      "E": 3,
+      "cu": 25,
+      "alfa": 0.9,
+      "espessura": 4
+    },
+    {
+      "nome": "Argila media",
+      "gamma": 18.0,
+      "gamma_sat": 20.0,
+      "nu": 0.4,
+      "Eoed": 10.0,
+      "Es": 15.0,
+      "beta": 10,
+      "k": 60,
+      "nh": 4.5,
+      "E": 8,
+      "cu": 55,
+      "alfa": 0.7,
+      "espessura": 5
+    },
+    {
+      "nome": "Argila rija",
+      "gamma": 18.0,
+      "gamma_sat": 20.0,
+      "nu": 0.35,
+      "Eoed": 25,
+      "Es": 30,
+      "beta": 10,
+      "k": 60,
+      "nh": 4.5,
+      "E": 20,
+      "cu": 110,
+      "alfa": 0.5
+    }
+  ],
+  "na": null,
+  "peso_proprio": false,
+  "cargas": [
+    {
+      "nome": "Projeto",
+      "tipo": "design",
+      "N": 600,
+      "Mx": 0,
+      "My": 30,
+      "Hx": 25,
+      "Hy": 10
+    },
+    {
+      "nome": "Servico",
+      "tipo": "service",
+      "N": 420,
+      "Mx": 0,
+      "My": 20,
+      "Hx": 15,
+      "Hy": 0
+    }
+  ],
+  "kdc": 1.0,
+  "Nq": null,
+  "Nc": null,
+  "Np": 30,
+  "slim": 25.0,
+  "u_adm": 10.0,
+  "material": {
+    "gamma": 25.0,
+    "fck": 25,
+    "fyk": 500
+  },
+  "gama_c": 1.4,
+  "gama_sa": 1.15,
+  "armadura": {
+    "n": 10,
+    "fi": 12.5,
+    "cob": 60
+  },
+  "gama_b": 1.6,
+  "gama_s": 1.3,
+  "gama_st": 1.6
+}

@@ -1,0 +1,120 @@
+{
+  "nome": "Estaca pré-moldada quadrada",
+  "metodo": "effective",
+  "modelo_kh": "csn",
+  "verificacao": "SF",
+  "SFcp": 2.0,
+  "SFtp": 2.0,
+  "geometria": {
+    "secao": "square",
+    "d": 1.0,
+    "l": 14,
+    "h": 0.5,
+    "hz": 1.0,
+    "tecnologia": "cravada",
+    "a": 0.4
+  },
+  "camadas": [
+    {
+      "nome": "Aterro",
+      "gamma": 18.0,
+      "gamma_sat": 20.0,
+      "nu": 0.3,
+      "Eoed": 6,
+      "Es": 9,
+      "beta": 10,
+      "k": 60,
+      "nh": 4.5,
+      "E": 8.0,
+      "coesivo": true,
+      "beta_p": 0.25,
+      "drenado": true,
+      "phi": 26,
+      "espessura": 2.5
+    },
+    {
+      "nome": "Areia media",
+      "gamma": 18.0,
+      "gamma_sat": 20.0,
+      "nu": 0.3,
+      "Eoed": 18,
+      "Es": 22,
+      "beta": 10,
+      "k": 60,
+      "nh": 7,
+      "E": 8.0,
+      "coesivo": false,
+      "beta_p": 0.35,
+      "drenado": true,
+      "phi": 30,
+      "espessura": 6
+    },
+    {
+      "nome": "Areia compacta",
+      "gamma": 18.0,
+      "gamma_sat": 20.0,
+      "nu": 0.3,
+      "Eoed": 45,
+      "Es": 55,
+      "beta": 10,
+      "k": 60,
+      "nh": 11,
+      "E": 8.0,
+      "coesivo": false,
+      "beta_p": 0.5,
+      "drenado": true,
+      "phi": 35
+    }
+  ],
+  "na": 3.0,
+  "peso_proprio": false,
+  "cargas": [
+    {
+      "nome": "Projeto 1",
+      "tipo": "design",
+      "N": 420,
+      "Mx": 0,
+      "My": 20,
+      "Hx": 25,
+      "Hy": 0
+    },
+    {
+      "nome": "Projeto 2",
+      "tipo": "design",
+      "N": 300,
+      "Mx": 15,
+      "My": 0,
+      "Hx": 0,
+      "Hy": 30
+    },
+    {
+      "nome": "Servico",
+      "tipo": "service",
+      "N": 320,
+      "Mx": 0,
+      "My": 0,
+      "Hx": 18,
+      "Hy": 0
+    }
+  ],
+  "kdc": 1.0,
+  "Nq": null,
+  "Nc": null,
+  "Np": 30,
+  "slim": 25.0,
+  "u_adm": 10.0,
+  "material": {
+    "gamma": 25.0,
+    "fck": 25,
+    "fyk": 500
+  },
+  "gama_c": 1.4,
+  "gama_sa": 1.15,
+  "armadura": {
+    "n": 18,
+    "fi": 16,
+    "cob": 40,
+    "fi_canto": 20,
+    "n_lado": 1
+  }
+}
