@@ -49,7 +49,7 @@ def assentamento(c, v, s, Ep):
     Es, _ = media(c, "Es")
     Edm, Edb = media({**c, "camadas": [{**q, "Edef": horizontal.edef(q["Eoed"], q["nu"])} for q in c["camadas"]]}, "Edef")
     nu, _ = media(c, "nu")
-    cv = recalque.curva(v["Rs"], v["Rb"], v["l"], s["d"], Ep, s["Ra"], s["A"], Es, Edb / Edm, nu, c["slim"], g["eta_g"])
+    cv = recalque.curva(v["Rs"], v["Rb"], v["l"], s["d_eq"], Ep, s["A_base"], Es, Edb / Edm, nu, c["slim"], g["eta_g"])
     cg = []
     for q in c["cargas"]:
         if q["tipo"] == "service":
@@ -73,7 +73,7 @@ def lateral(c, s, Ep):
             se = s if eixo == "x" or s["tipo"] == "circular" else {**s, "d": s["altura"], "altura": s["largura"], "largura": s["altura"],
                                                                     "I": s["altura"] * s["largura"] ** 3 / 12}
             # no GEO5, momento positivo com força positiva alivia a flexão: gira a cabeça contra o sentido da força
-            r[eixo] = horizontal.calcular(c["modelo_kh"], perfil, g, se, Ep, H, -M if eixo == "x" else M,
+            r[eixo] = horizontal.calcular(c["modelo_kh"], perfil, g, se, Ep, H, -M if eixo == "x" else M, limites=[cm["z_topo"] for cm in c["camadas"]],
                                           base_engastada=c["base_engastada"], cabeca_sem_giro=c["cabeca_sem_giro"])
         u = max(math.hypot(a, b) for a, b in zip(r["x"]["u"], r["y"]["u"]))
         V = max(math.hypot(a, b) for a, b in zip(r["x"]["V"], r["y"]["V"]))

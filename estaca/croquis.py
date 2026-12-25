@@ -146,8 +146,7 @@ def esforcos(h, eixo, arq):
     p = h[eixo]
     fig, axs = plt.subplots(1, 4, figsize=(6.8, 3.8), sharey=True)
     z = np.array(p["z"])
-    n = len(p["kh"])
-    axs[0].stairs(p["kh"], z[0] + (z[-1] - z[0]) * np.arange(n + 1) / n, orientation="horizontal", color="#7a5c1e", fill=True, alpha=.35)
+    axs[0].stairs(p["kh"], z, orientation="horizontal", color="#7a5c1e", fill=True, alpha=.35)
     for ax, k, t, cor in zip(axs[1:], ("u", "V", "M"), ("u (mm)", "V (kN)", "M (kN·m)"), (AZUL, VERDE, CARGA)):
         v = np.array(p[k])
         ax.fill_betweenx(z, 0, v, color=cor, alpha=.18, lw=0)

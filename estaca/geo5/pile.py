@@ -166,12 +166,20 @@ class Tela:
                 return
         raise G.ErroGeo5(f"O GEO5 ficou com {x} num campo em que o app digitou {v:.{casas}f}")
 
-    def marcar(self, texto, liga, imagem=None):
-        """Caixa de marcar. O estado não é legível por mensagem: usa a janela do controle (BM_GETCHECK) quando há."""
+    def marcar(self, texto, liga):
+        """Marca a caixa e confere pela imagem dela: o GEO5 não informa o estado por mensagem, e o clique às vezes se perde."""
         c = next(c for c in self.ctrl("TEnvCheckBox") if texto in _txt(c))
-        if liga:
-            c.click()
+        if not liga:
+            return
+        from .foto import foto
+        caixa = lambda: foto(c.handle).convert("L").crop((0, 0, 18, c.rectangle().height())).tobytes()  # noqa: E731
+        antes = caixa()                         # desmarcada: o quadro acabou de abrir num projeto novo
+        for _ in range(4):
+            c.click_input(coords=(8, c.rectangle().height() // 2))
             time.sleep(0.8)
+            if sum(abs(a - b) > 60 for a, b in zip(antes, caixa())) > 8:
+                return
+        raise G.ErroGeo5(f"A caixa {texto} do Pile não ficou marcada")
 
 
 # ------------------------------------------------------------------ preenchimento

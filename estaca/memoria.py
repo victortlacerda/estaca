@@ -134,7 +134,11 @@ def cap_recalque(d, c, r, figs):
     d.h(1, "Recalque")
     d.p("Curva carga-recalque linear de Poulos e Davis (1980). Até a carga Rsy, em que o atrito do fuste se esgota, fuste e ponta trabalham juntos; "
         "depois dela, só a ponta recebe carga. Os fatores saem dos ábacos do livro, com a leitura que o GEO5 faz deles, medida no próprio programa.")
-    d.eq(rf"K=\frac{{E_p\,R_a}}{{E_s}}=\frac{{{tx(r['Ep'], 0)}\cdot{tx(s['Ra'], 3)}}}{{{tx(a['Es'])}}}={tx(a['K'], 0)}\qquad \frac{{l}}{{d}}={tx(l / s['d'])}\qquad \frac{{E_b}}{{E_f}}={tx(a['razao'])}\qquad \nu_s={tx(a['nu'])}")
+    d.eq(rf"K=\frac{{E_p}}{{E_s}}=\frac{{{tx(r['Ep'], 0)}}}{{{tx(a['Es'])}}}={tx(a['K'], 0)}\qquad \frac{{l}}{{d}}={tx(l / s['d_eq'])}\qquad \frac{{E_b}}{{E_f}}={tx(a['razao'])}\qquad \nu_s={tx(a['nu'])}")
+    if s["tipo"] == "retangular":
+        d.p(f"Nos ábacos, d é o diâmetro do círculo com a mesma área da seção quadrada: d = {br(s['d_eq'], 3)} m, como no GEO5.")
+    elif s["di"]:
+        d.p("No recalque a estaca tubular entra como cheia (Ra = 1 e área do círculo externo), que é o que o GEO5 faz. Com a área só da parede, o recalque seria um pouco maior.")
     d.p("Es e νs são médias ponderadas pela espessura das camadas ao longo do fuste. Eb/Ef é a razão entre o módulo de deformação Edef da camada da ponta e a média do fuste, com Edef = Eoed·(1 − 2ν²/(1 − ν)).")
     d.eq(rf"\beta=\beta_0\,C_k\,C_b\,C_v={tx(a['beta0'], 3)}\cdot{tx(a['Ck'], 3)}\cdot{tx(a['Cb'], 3)}\cdot{tx(a['Cv'], 3)}={tx(a['beta'], 4)}")
     d.eq(rf"I=I_0\,R_k\,R_h\,R_v={tx(a['I0'], 4)}\cdot{tx(a['Rk'], 3)}\cdot 1{{,}}00\cdot{tx(a['Rv'], 3)}={tx(a['I'], 4)}")
@@ -163,7 +167,8 @@ def cap_horizontal(d, c, r, figs):
     h, s, mt, a = r["horizontal"]["cargas"], r["secao"], c["material"], c["armadura"]
     d.h(1, "Carga horizontal")
     d.h(2, "Modelo e esforços")
-    d.p("A estaca é uma viga sobre molas horizontais (modelo de Winkler), calculada por elementos finitos com 30 trechos. Em cada trecho o módulo de reação kh é constante. "
+    d.p("A estaca é uma viga sobre molas horizontais (modelo de Winkler), calculada por elementos finitos, com nós nos limites das camadas e pelo menos 120 trechos. Em cada trecho o módulo de reação kh é constante. "
+        + ("A profundidade z de kh conta a partir do terreno original, como no GEO5. " if c["geometria"]["hz"] and c["modelo_kh"] in ("linear", "csn", "matlock") else "") +
         f"Modelo de kh: {horizontal.MODELOS[c['modelo_kh']]}.")
     d.eq(r"E_p\,I_p\,\frac{d^4u}{dz^4}+k_h\,d\,u=0")
     d.eq(EQ_KH[c["modelo_kh"]])

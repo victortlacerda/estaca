@@ -45,16 +45,17 @@ def _num(d, k, onde, padrao=None, minimo=None, positivo=False, opcional=False, c
 
 
 def secao(g):
-    """Propriedades da seção. d: largura que recebe a reação do solo e entra nos ábacos (diâmetro ou lado)."""
+    """Propriedades da seção. d: largura que recebe a reação do solo (diâmetro ou lado); d_eq: diâmetro do círculo de mesma área,
+    que entra nos ábacos de recalque. No recalque o GEO5 toma a estaca tubular como cheia, com a área A_base."""
     t = g["secao"]
     if t in ("circular", "pipe"):
         d, di = g["d"], (g["d"] - 2 * g["t"] if t == "pipe" else 0.0)
         A, I = math.pi / 4 * (d * d - di * di), math.pi / 64 * (d ** 4 - di ** 4)
         return {"tipo": "circular", "d": d, "di": di, "altura": d, "largura": d, "A": A, "I": I, "A_base": math.pi * d * d / 4,
-                "perimetro": math.pi * d, "Ra": A / (math.pi * d * d / 4)}
+                "perimetro": math.pi * d, "d_eq": d}
     a = b = g["a"]
     return {"tipo": "retangular", "d": a, "di": 0.0, "altura": b, "largura": a, "A": a * b, "I": a * b ** 3 / 12, "A_base": a * b,
-            "perimetro": 2 * (a + b), "Ra": 1.0}
+            "perimetro": 2 * (a + b), "d_eq": math.sqrt(4 * a * b / math.pi)}
 
 
 def _camadas(c, metodo, kh):

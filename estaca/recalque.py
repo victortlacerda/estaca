@@ -52,10 +52,11 @@ def fatores(ld, K, EbEs, nu):
     return f
 
 
-def curva(Rs, Rb, l, d, Ep, Ra, A, Es, razao, nu, slim, eta=1.0):
-    """Rs e Rb em kN (sem fatores de segurança); módulos em MPa; A = área do concreto (m²); razao = Edef na ponta / Edef médio no fuste;
+def curva(Rs, Rb, l, d, Ep, A, Es, razao, nu, slim, eta=1.0):
+    """Rs e Rb em kN (sem fatores de segurança); módulos em MPa; d e A = diâmetro e área (m²) do círculo
+    cheio de mesma área; razao = Edef na ponta / Edef médio no fuste;
     slim em mm; eta = eficiência no grupo, que no GEO5 reduz só a resistência última."""
-    K = Ep * Ra / Es
+    K = Ep / Es                                         # Ra = 1 também no tubo, como nos relatórios do GEO5
     f = fatores(l / d, K, razao, nu)
     b = f["beta"]
     Rsy = Rs / (1 - b)
