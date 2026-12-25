@@ -28,6 +28,7 @@ CASOS = {
     camadas=[camada("Areia", 4, drenado=True, phi=30, nh=5), camada("Areia densa", 0, drenado=True, phi=34, nh=12, Eoed=35, Es=40)],
     cargas=[cg("Projeto", "design", 800, Hx=120), cg("Servico", "service", 600, Hx=80)], armadura=dict(n=14, fi=16, cob=60)),
  "tracao": novo("Estaca tracionada", na=4.0, cargas=[cg("Vento", "design", -300, My=40, Hx=30), cg("Servico", "service", 200, Hx=20)], geometria=dict(d=.6, l=12), armadura=dict(n=12, fi=16, cob=60))}
+CASOS["tubo_tracao"] = json.loads((RAIZ / "exemplos" / "exemplo_tubular_tracionada.json").read_text(encoding="utf-8"))
 if __name__ == "__main__":
     app, nomes = "--so-app" in sys.argv, [a for a in sys.argv[1:] if a[0] != "-"] or list(CASOS)
     for n in nomes:
