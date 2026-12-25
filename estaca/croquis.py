@@ -75,8 +75,7 @@ def corte(c, r, arq):
     if g["h"] > 0:
         _cota(ax, (.3 * X, topo), (.3 * X, g["hz"]), f"h = {br(g['h'])}", True)
     _cota(ax, (-e, base + .05 * L), (e, base + .05 * L), "")
-    nome = {"circular": f"d = {br(s['d'])}", "pipe": f"d = {br(s['d'])}; t = {br(g.get('t'))}", "square": f"a = {br(s['d'])}",
-            "rectangle": f"b = {br(s['altura'])}; a = {br(s['largura'])}"}[g["secao"]]
+    nome = {"circular": f"d = {br(s['d'])}", "pipe": f"d = {br(s['d'])}; t = {br(g.get('t'))}", "square": f"a = {br(s['d'])}"}[g["secao"]]
     ax.text(0, base + .07 * L, nome, ha="center", va="top", fontsize=9, zorder=9, bbox=dict(facecolor="white", edgecolor="none", alpha=.85, pad=.8))
     q = next(q for q in c["cargas"] if q["tipo"] == "design")
     seta = dict(arrowstyle="-|>", color=CARGA, lw=1.6, mutation_scale=12)

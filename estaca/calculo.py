@@ -15,7 +15,7 @@ def peso(c, s):
 
 
 def verificar_vertical(c, v, Wp):
-    out = []
+    out, eta = [], c["geometria"]["eta_g"]
     for q in c["cargas"]:
         if q["tipo"] != "design":
             continue
@@ -24,12 +24,12 @@ def verificar_vertical(c, v, Wp):
         trac = S < 0
         r = {"carga": q["nome"], "N": N, "Wp": W, "S": S, "tracao": trac}
         if c["verificacao"] == "SF":
-            r["R"] = v["Rs"] if trac else v["Rs"] + v["Rb"]
+            r["R"] = eta * (v["Rs"] if trac else v["Rs"] + v["Rb"])
             r["exigido"] = c["SFtp"] if trac else c["SFcp"]
             r["FS"] = r["R"] / abs(S) if abs(S) > 1e-9 else math.inf
             r["ok"] = r["FS"] >= r["exigido"]
         else:
-            r["R"] = v["Rs"] / c["gama_st"] if trac else v["Rs"] / c["gama_s"] + v["Rb"] / c["gama_b"]
+            r["R"] = eta * (v["Rs"] / c["gama_st"] if trac else v["Rs"] / c["gama_s"] + v["Rb"] / c["gama_b"])
             r["exigido"], r["FS"] = 1.0, r["R"] / abs(S) if abs(S) > 1e-9 else math.inf
             r["ok"] = r["R"] >= abs(S)
         out.append(r)
@@ -94,7 +94,7 @@ def lateral(c, s, Ep):
 def calcular(c):
     s = C.secao(c["geometria"])
     mt = c["material"]
-    Ep = mt["Ecm"] or concreto.ecs(mt["fck"])
+    Ep = mt["Ecm"] or concreto.ecm(mt["fck"])
     v = vertical.calcular(c, s)
     Wp = peso(c, s)
     vv = verificar_vertical(c, v, Wp)

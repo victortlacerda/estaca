@@ -14,7 +14,6 @@ REFS = {
     "6118": "ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. **NBR 6118**: projeto de estruturas de concreto. Rio de Janeiro: ABNT, 2014.",
     "bowles": "BOWLES, J. E. **Foundation analysis and design**. 5. ed. New York: McGraw-Hill, 1997.",
     "csn": "ČESKÝ NORMALIZAČNÍ INSTITUT. **ČSN 73 1004**: velkoprůměrové piloty. Praha: ČNI, 1981.",
-    "en1536": "EUROPEAN COMMITTEE FOR STANDARDIZATION. **EN 1536**: execution of special geotechnical work: bored piles. Brussels: CEN, 2010.",
     "fine": "FINE SPOL. S R. O. **GEO5 2024**: online help. Praha: Fine, 2024. Disponível em: https://www.finesoftware.eu/help/geo5/en/.",
     "matlock": "MATLOCK, H.; REESE, L. C. Generalized solutions for laterally loaded piles. **Journal of the Soil Mechanics and Foundations Division**, New York, v. 86, n. 5, p. 63-91, 1960.",
     "navfac": "NAVAL FACILITIES ENGINEERING COMMAND. **Foundations and earth structures**: design manual 7.02. Alexandria: NAVFAC, 1986.",
@@ -73,7 +72,7 @@ def dados(d, c, r, figs):
           "N positivo comprime. Na convenção do GEO5, com Hx e My positivos, o momento alivia a flexão causada pela força.", "Cargas (quadro Load)")
     d.p(f"Peso próprio da estaca, descontado o empuxo da água: Wp = {br(r['Wp'])} kN, " + ("somado à carga vertical." if c["peso_proprio"] else "não somado à carga vertical (opção Consider the self weight of pile desligada)."))
     d.h(2, "Materiais e armadura")
-    d.lista([f"Concreto: fck = {br(mt['fck'], 0)} MPa, Ecm = {br(r['Ep'], 0)} MPa{'' if mt['Ecm'] else ' (NBR 6118, 8.2.8)'}, γ = {br(mt['gamma'])} kN/m³, γc = {br(c['gama_c'])}.",
+    d.lista([f"Concreto: fck = {br(mt['fck'], 0)} MPa, Ecm = {br(r['Ep'], 0)} MPa{'' if mt['Ecm'] else ' (NBR 6118, tabela 8.1, como no catálogo do GEO5)'}, γ = {br(mt['gamma'])} kN/m³, γc = {br(c['gama_c'])}.",
              f"Aço: fyk = {br(mt['fyk'], 0)} MPa, γs = {br(c['gama_sa'])}.",
              f"Armadura longitudinal: {a['n']} barras de {br(a['fi'], 1)} mm, cobrimento de {br(a['cob'], 0)} mm até a barra.",
              f"Estribos: {br(a['estribo_fi'], 1)} mm a cada {br(a['estribo_s'], 0)} mm, dois ramos." if a["estribo_fi"] and a["estribo_s"] else "Estribos não considerados no cortante."])
@@ -113,17 +112,20 @@ def cap_vertical(d, c, r, figs):
         d.p(f"Ponta na camada {b['solo']}, não drenada, com cu = {br(b['cu'])} kPa e Nc = {br(b['N'])}.")
         d.eq(rf"R_b=N_c\,c_u\,A_b={tx(b['N'])}\cdot{tx(b['cu'])}\cdot{tx(b['A'], 4)}={tx(b['Rb'])}\ kN")
     d.h(2, "Verificação")
-    sf = c["verificacao"] == "SF"
+    sf, eta = c["verificacao"] == "SF", c["geometria"]["eta_g"]
+    if eta != 1:
+        d.p(f"A eficiência da estaca no grupo, ηg = {br(eta)}, multiplica a resistência.")
+    et = "" if eta == 1 else rf"{tx(eta)}\cdot"
     for q in r["ver_vertical"]:
         soma = rf"{tx(q['N'])}" + (rf"+{tx(q['Wp'])}" if q["Wp"] else "")
         d.p(f"{q['carga']}, estaca {'tracionada: só o fuste resiste' if q['tracao'] else 'comprimida'}.")
         if sf:
             R = rf"{tx(v['Rs'])}" + ("" if q["tracao"] else rf"+{tx(v['Rb'])}")
-            d.eq(rf"FS=\frac{{{R}}}{{\left|{soma}\right|}}={tx(q['FS'])}")
+            d.eq(rf"FS=\frac{{{et + "(" + R + ")" if et else R}}}{{\left|{soma}\right|}}={tx(q['FS'])}")
             d.p(f"Exigido {br(q['exigido'])}: **{ok(q['ok'])}**.")
         else:
             R = rf"\frac{{{tx(v['Rs'])}}}{{{tx(c['gama_st'])}}}" if q["tracao"] else rf"\frac{{{tx(v['Rs'])}}}{{{tx(c['gama_s'])}}}+\frac{{{tx(v['Rb'])}}}{{{tx(c['gama_b'])}}}"
-            d.eq(rf"R_d={R}={tx(q['R'])}\ kN\qquad S_d=\left|{soma}\right|={tx(abs(q['S']))}\ kN")
+            d.eq(rf"R_d={et}\left({R}\right)={tx(q['R'])}\ kN\qquad S_d=\left|{soma}\right|={tx(abs(q['S']))}\ kN")
             d.p(f"Rd maior ou igual a Sd: **{ok(q['ok'])}**.")
 
 
@@ -169,13 +171,13 @@ def cap_horizontal(d, c, r, figs):
             if "ok_u" in q:
                 d.p(f"{q['carga']}: deslocamento de {br(q['u'], 1)} mm, contra o admissível de {br(c['u_adm'], 1)} mm: **{ok(q['ok_u'])}**.")
     d.h(2, "Seção de concreto armado")
-    d.p("Flexão composta e cortante pela NBR 6118. No concreto, diagrama parábola-retângulo com 0,85·fcd; no aço, patamar em fyd. A resistência à flexão com N é tomada na reta que liga a origem ao ponto da carga (excentricidade constante).")
+    d.p("Flexão composta e cortante pela NBR 6118. No concreto, bloco retangular de tensões (17.2.2-e)" + (", com 0,9·0,85·fcd porque a seção circular estreita para a borda comprimida" if s["tipo"] == "circular" else ", com 0,85·fcd") + "; no aço, patamar em fyd. A resistência à flexão com N é tomada na reta que liga a origem ao ponto da carga (excentricidade constante).")
     d.eq(rf"f_{{cd}}=\frac{{{tx(mt['fck'], 0)}}}{{{tx(c['gama_c'])}}}={tx(mt['fck'] / c['gama_c'])}\ MPa\qquad f_{{yd}}=\frac{{{tx(mt['fyk'], 0)}}}{{{tx(c['gama_sa'])}}}={tx(mt['fyk'] / c['gama_sa'])}\ MPa")
     pj = [q for q in h if q["tipo"] == "design"]
     d.tab(["Carga", "NSd (kN)", "MSd (kN·m)", "NRd (kN)", "MRd (kN·m)", "Uso"], [[q["carga"], br(q["N"]), br(q["M"]), br(q["R_NM"][0]), br(q["R_NM"][1]), br(100 * q["uso_flexao"], 1) + " %"] for q in pj], titulo="Flexão composta")
     d.img(figs.get("armacao"), "Seção armada e diagrama de interação")
     q = pj[0]["cortante"]
-    d.p("Cortante (NBR 6118, 17.4.2.2, modelo I), com altura útil até o centro das barras tracionadas:")
+    d.p("Cortante (NBR 6118, 17.4.2.2, modelo I), " + ("com o retângulo equivalente da seção circular, bw = 0,88·D" + (" − di" if s["di"] else "") + " e d = 0,80·D (é o que resulta dos relatórios do GEO5 em Circle pile shear, simplified method):" if s["tipo"] == "circular" else "com altura útil até o centro das barras tracionadas:"))
     d.eq(rf"V_{{Rd1}}=0{{,}}6\,f_{{ctd}}\,b_w\,d=0{{,}}6\cdot{tx(1000 * q['fctd'], 0)}\cdot{tx(q['bw'])}\cdot{tx(q['d'], 3)}={tx(q['VRd1'])}\ kN")
     d.eq(rf"V_{{Rd2}}=0{{,}}27\,\alpha_{{v2}}\,f_{{cd}}\,b_w\,d={tx(q['VRd2'])}\ kN")
     if q["asw"]:
@@ -220,7 +222,7 @@ def documento(c, r, figs, geo=None, comp=None, otim=None):
             d.img(geo["fotos"].get(k), f"GEO5 Pile: quadro {leg}", "GEO5 2024, Fine")
         d.tab(["Grandeza", "Este cálculo", "GEO5", "Diferença"], [[x["nome"], br(x["app"], x["casas"]), br(x["geo5"], x["casas"]), br(x["dif"], 1) + " %"] for x in comp["linhas"]], comp["nota"], "Este cálculo × GEO5")
         d.p("**Os dois cálculos conferem dentro da tolerância.**" if comp["confere"] else "**Há diferença acima da tolerância: " + "; ".join(comp["fora"]) + ".**")
-    usa = {"6118", "fine", "poulos"} | {"navfac": {"navfac"}, "tomlinson": {"tomlinson"}, "effective": set()}[c["metodo"]] | ({"en1536"} if c["armadura"]["taxa"] == "pile" else set()) \
+    usa = {"6118", "fine", "poulos"} | {"navfac": {"navfac"}, "tomlinson": {"tomlinson"}, "effective": set()}[c["metodo"]] \
         | {"linear": {"bowles"}, "csn": {"csn"}, "matlock": {"matlock"}, "vesic": {"vesic"}, "constant": set()}[c["modelo_kh"]]
     d.referencias([t for k, t in sorted(REFS.items(), key=lambda q: q[1].replace("Č", "C")) if k in usa])
     return d

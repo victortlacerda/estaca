@@ -12,9 +12,8 @@ from pathlib import Path
 from . import concreto, horizontal, vertical
 
 SEM_AGUA = 1e3
-SECOES = {"circular": ("circular", ("d",)), "pipe": ("tubular (pipe)", ("d", "t")), "square": ("quadrada (square)", ("a",)),
-          "rectangle": ("retangular (rectangle)", ("a", "b"))}
-ROTULOS = {"d": "Diâmetro d", "t": "Espessura da parede t", "a": "Lado a", "b": "Lado b, na direção da carga H", "l": "Comprimento da estaca l",
+SECOES = {"circular": ("circular", ("d",)), "pipe": ("tubular (pipe)", ("d", "t")), "square": ("quadrada (square)", ("a",))}
+ROTULOS = {"d": "Diâmetro d", "t": "Espessura da parede t (Thickness)", "a": "Lado a (Pile width)", "l": "Comprimento da estaca l",
            "h": "Cabeça acima do terreno h (Pile head offset)", "hz": "Profundidade do terreno acabado hz (Depth of finished grade)"}
 TECNOLOGIAS = {"escavada": "escavada (Bored piles)", "cravada": "cravada (Driven piles)"}
 VERIFICACOES = {"SF": "fatores de segurança (Safety factors, ASD)", "LS": "estados limites (Limit states, LSD)"}
@@ -53,7 +52,7 @@ def secao(g):
         A, I = math.pi / 4 * (d * d - di * di), math.pi / 64 * (d ** 4 - di ** 4)
         return {"tipo": "circular", "d": d, "di": di, "altura": d, "largura": d, "A": A, "I": I, "A_base": math.pi * d * d / 4,
                 "perimetro": math.pi * d, "Ra": A / (math.pi * d * d / 4)}
-    a, b = g["a"], g["a"] if t == "square" else g["b"]
+    a = b = g["a"]
     return {"tipo": "retangular", "d": a, "di": 0.0, "altura": b, "largura": a, "A": a * b, "I": a * b ** 3 / 12, "A_base": a * b,
             "perimetro": 2 * (a + b), "Ra": 1.0}
 
@@ -126,8 +125,10 @@ def normalizar(c):
     if g["tecnologia"] not in TECNOLOGIAS:
         raise ErroCaso("geometria: tecnologia desconhecida")
     for k in SECOES[t][1] + ("l",):
-        g[k] = _num(g0, k, "geometria", positivo=True, casas=2)
+        g[k] = _num(g0, k, "geometria", positivo=True, casas=4 if k == "t" else 2)
     g["h"], g["hz"] = _num(g0, "h", "geometria", padrao=0.0, casas=2), _num(g0, "hz", "geometria", padrao=0.0, minimo=0, casas=2)
+    g["eta_g"] = _num(g0, "eta_g", "geometria", padrao=1.0, positivo=True, casas=2)
+    g["c_base"] = _num(g0, "c_base", "geometria", padrao=1.0, positivo=True, casas=2)
     if t == "pipe" and 2 * g["t"] >= g["d"]:
         raise ErroCaso("geometria: a parede do tubo não cabe no diâmetro")
     if g["h"] >= g["l"]:
@@ -157,7 +158,7 @@ def normalizar(c):
     out["armadura"] = {"n": int(_num(a, "n", "armadura", minimo=4)), "fi": _num(a, "fi", "armadura", positivo=True, casas=1),
                        "cob": _num(a, "cob", "armadura", positivo=True, casas=1), "estribo_fi": _num(a, "estribo_fi", "armadura", positivo=True, opcional=True, casas=1),
                        "estribo_s": _num(a, "estribo_s", "armadura", positivo=True, opcional=True, casas=1)}
-    out["armadura"]["taxa"] = a.get("taxa") or "pile"
+    out["armadura"]["taxa"] = a.get("taxa") or "beam"
     if out["armadura"]["taxa"] not in concreto.TAXAS:
         raise ErroCaso("armadura: opção de taxa desconhecida")
     for k in ("gama_c", "gama_sa"):

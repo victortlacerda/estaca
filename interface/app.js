@@ -85,13 +85,14 @@ const DICA = { navfac: "Fuste com K·σ′·tan δ em solo drenado ou α·cu em 
 function condicoes() {
   $$("[data-ve]").forEach((l) => { l.hidden = l.dataset.ve !== caso.verificacao; });
   $$("[data-me]").forEach((l) => { l.hidden = l.dataset.me !== caso.metodo; });
+  $("campo-c").hidden = caso.geometria.secao !== "pipe";
   $("dica-metodo").textContent = DICA[caso.metodo];
 }
 function preencher(at, o) { $$(`[data-${at}]`).forEach((i) => { if (i.type === "checkbox") i.checked = !!o[i.dataset[at]]; else i.value = o[i.dataset[at]] ?? ""; }); }
 function abrir(c) {
   caso = structuredClone(c);
   caso.metodo ||= "navfac"; caso.modelo_kh ||= "constant"; caso.verificacao ||= "SF";
-  caso.geometria = { secao: "circular", tecnologia: "escavada", h: 0, hz: 0, ...(caso.geometria || {}) }; caso.material ??= {}; caso.armadura = { taxa: "pile", ...(caso.armadura || {}) };
+  caso.geometria = { secao: "circular", tecnologia: "escavada", h: 0, hz: 0, eta_g: 1, c_base: 1, ...(caso.geometria || {}) }; caso.material ??= {}; caso.armadura = { taxa: "beam", ...(caso.armadura || {}) };
   if (caso.na >= 1000) caso.na = null;
   caso.camadas.forEach((cm, i) => { if (i === caso.camadas.length - 1) cm.espessura = null; if (cm.alfa_calc) cm.alfa = null; });
   preencher("c", caso); preencher("m", caso.material); preencher("a", caso.armadura);
@@ -156,9 +157,8 @@ function secao(m) {
   s += m.s.tipo === "circular" ? `<circle cx="${xc}" cy="${zs}" r="${e}" fill="#8f939a" stroke="#6a1b7a"/>` + (m.s.di ? `<circle cx="${xc}" cy="${zs}" r="${e * m.s.di / m.s.d}" fill="#fff" stroke="#6a1b7a"/>` : "")
     : `<rect x="${xc - e}" y="${zs - e * m.s.largura / D}" width="${2 * e}" height="${2 * e * m.s.largura / D}" fill="#8f939a" stroke="#6a1b7a"/>`;
   // cotas da estaca
-  const cw = { circular: "d", pipe: "d", square: "a", rectangle: "b" }[m.g.secao], zw = pz(m.base) + 18;
+  const cw = { circular: "d", pipe: "d", square: "a" }[m.g.secao], zw = pz(m.base) + 18;
   guia(xc - e, pz(m.base), xc - e, zw + 3); guia(xc + e, pz(m.base), xc + e, zw + 3); linha(xc - e, zw, xc + e, zw); caixa("g." + cw, xc, zw + 14, m.g[cw], cw + " ");
-  if (m.g.secao === "rectangle") caixa("g.a", xc + e + 34, zs, m.g.a, "a ");
   if (m.g.secao === "pipe") caixa("g.t", xc + e + 34, zs, m.g.t, "t ");
   const xL = xc - e - 26; guia(xc - e, pz(m.topo), xL - 3, pz(m.topo)); guia(xc - e, pz(m.base), xL - 3, pz(m.base)); linha(xL, pz(m.topo), xL, pz(m.base)); caixa("g.l", xL, pz(m.topo + 0.62 * L), L, "l ");
   if (m.g.h > 0) { const x = xc + e + 14; guia(xc + e, pz(m.topo), x + 3, pz(m.topo)); linha(x, pz(m.topo), x, pz(hz)); caixa("g.h", x + 32, pz((m.topo + hz) / 2), m.g.h, "h "); }

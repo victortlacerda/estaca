@@ -49,11 +49,15 @@
       <label class="largo">Execução (Technology)<select data-g="tecnologia"></select><span class="dica">Muda o fator N<sub>q</sub> do NAVFAC quando ele é calculado.</span></label>
     </div>
     <div class="campos" id="medidas" style="margin-top:12px"></div>
+    <div class="campos" style="margin-top:12px">
+      <label>η<sub>g</sub>: eficiência no grupo de estacas (Efficiency of pile group)<input data-g="eta_g" type="number" step="any"><span class="dica">Multiplica a capacidade vertical. Estaca isolada: 1.</span></label>
+      <label id="campo-c">c: redução da área da ponta do tubo (Coeff. of base reduction)<input data-g="c_base" type="number" step="any"></label>
+    </div>
     <h2>Material <small>Material</small></h2>
     <div class="campos">
       <label>Peso específico γ (kN/m³)<input data-m="gamma" type="number" step="any"></label>
       <label>f<sub>ck</sub> do concreto (MPa)<input data-m="fck" type="number" step="any"></label>
-      <label>E<sub>cm</sub> do concreto (MPa)<input data-m="Ecm" type="number" step="any"><span class="dica">Vazio: calculado pela NBR 6118, 8.2.8, com agregado de granito (α<sub>E</sub> = 1).</span></label>
+      <label>E<sub>cm</sub> do concreto (MPa)<input data-m="Ecm" type="number" step="any"><span class="dica">Vazio: o do catálogo NBR 6118 do GEO5 (módulo inicial da tabela 8.1).</span></label>
       <label>f<sub>yk</sub> da armadura (MPa)<input data-m="fyk" type="number" step="any"></label>
     </div>
     <h2>Armadura da estaca <small>Horizontal cap., Reinforcement</small></h2>

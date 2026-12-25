@@ -1,0 +1,52 @@
+"""Compara o cálculo próprio com o relatório do GEO5 Pile."""
+from __future__ import annotations
+
+import math
+
+TOL, TOL_RECALQUE = 1.0, 3.0            # %; o recalque sai de ábacos, lidos ponto a ponto dos dois lados
+
+
+def comparar(c, r, geo):
+    linhas, fora = [], []
+
+    def par(nome, a, b, casas=2, abs_=0.02, tol=TOL):
+        if a is None or b is None:
+            return
+        dif = 0.0 if abs(a - b) < 1e-12 else 100 * (a - b) / b if b else math.inf
+        ok = abs(a - b) <= abs_ or abs(dif) <= tol
+        linhas.append({"nome": nome, "app": float(a), "geo5": float(b), "dif": float(dif) if math.isfinite(dif) else 0.0, "casas": casas, "ok": bool(ok)})
+        if not ok:
+            fora.append(nome)
+    v, a, h = r["vertical"], r["recalque"], r["horizontal"]["cargas"]
+    sf = c["verificacao"] == "SF"
+    pior = min(r["ver_vertical"], key=lambda q: q["FS"])
+    par("Resistência do fuste Rs (kN)", v["Rs"] / (1 if sf else c["gama_st"] if pior["tracao"] else c["gama_s"]), geo["Rs"])
+    if not pior["tracao"]:
+        par("Resistência da ponta Rb (kN)", v["Rb"] / (1 if sf else c["gama_b"]), geo["Rb"])
+        if "Nq" == v["base"]["nome_N"]:
+            par("Nq", v["base"]["N"], geo["Nq"], abs_=0.011)
+        elif "Nc" == v["base"]["nome_N"] and geo["Nc"]:
+            par("Nc", v["base"]["N"], geo["Nc"], abs_=0.011)
+        par("Resistência total (kN)", pior["R"], geo["Rc"])
+    if sf:
+        par("Fator de segurança", pior["FS"], geo["FS"], abs_=0.011)
+    par("Carga Rsy, fim do atrito do fuste (kN)", a["Rsy"], geo["Ryu"], tol=TOL_RECALQUE)
+    par("Recalque sy (mm)", a["sy"], geo["sy"], 1, 0.11, TOL_RECALQUE)
+    par(f"Carga para o recalque de {c['slim']:g} mm (kN)".replace(".", ","), a["R_slim"], geo["R25"], tol=TOL_RECALQUE)
+    sv = [q["s"] for q in a["cargas"] if math.isfinite(q["s"])]
+    if sv and geo["recalque_servico"] is not None:
+        par("Recalque da carga de serviço (mm)", max(sv), geo["recalque_servico"], 1, 0.11, TOL_RECALQUE)
+    if c["cabeca_sem_giro"]:
+        h = [q for q in h if q["tipo"] == "design"][:1]
+    par("Deslocamento horizontal máximo (mm)", max(q["u"] for q in h), geo["umax"], 1, 0.11)
+    par("Cortante máximo (kN)", max(q["V"] for q in h), geo["Vmax"])
+    par("Momento máximo (kN·m)", max(q["M"] for q in h), geo["Mmax"])
+    pj = [q for q in h if q["tipo"] == "design"]
+    if len(pj) == 1:                    # com várias cargas o GEO5 mostra só a mais desfavorável
+        par("NRd da seção (kN)", pj[0]["R_NM"][0], geo["NRd"])
+        par("MRd da seção (kN·m)", pj[0]["R_NM"][1], geo["MRd"])
+        par("VRd da seção (kN)", pj[0]["cortante"]["VRd"], geo["VRd"])
+        if geo["rho"] is not None:
+            par("Taxa de armadura (%)", 100 * pj[0]["taxa"]["rho"], geo["rho"], 3, 0.0015)
+    return {"linhas": linhas, "fora": fora, "confere": not fora,
+            "nota": f"Tolerância de {TOL:.0f} % ou do arredondamento do relatório do GEO5; {TOL_RECALQUE:.0f} % na curva de recalque, que sai de ábacos."}

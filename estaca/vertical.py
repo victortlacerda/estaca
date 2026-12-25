@@ -100,5 +100,6 @@ def calcular(c, sec):
         base["tipo"], base["cu"], base["nome_N"] = "não drenado", cb["cu"], "Nc"
         base["N"] = 9.0 if m == "tomlinson" else c["Nc"] if c["Nc"] is not None else nc(l / sec["d"])
         base["q"] = base["N"] * cb["cu"]
-    base["A"], base["Rb"] = sec["A_base"], base["q"] * sec["A_base"]
+    base["A"] = sec["A_base"] * (g["c_base"] if g.get("secao") == "pipe" else 1)
+    base["Rb"] = base["q"] * base["A"]
     return {"trechos": lr, "base": base, "Rs": Rs, "Rb": base["Rb"], "dc": dc, "l": l}

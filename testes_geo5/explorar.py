@@ -38,10 +38,10 @@ def solo(nome, esp, g_, gs, phi, c, E=30.0, nu=0.3):
 CASO = dict(camadas=[solo("Argila siltosa", 4.0, 18, 19, 24, 10, 10, 0.35), solo("Areia media", 0.0, 19, 20, 33, 0, 40)], q=0.0, h1=3.0, h2=1e3)
 
 @contextmanager
-def pile(caso=CASO):
+def pile(caso=CASO, xml=None):
     with trava.usar(espera=20000):
         if caso:
-            xml = gerar_xml(caso, 20.0, S / "perfil.xml")
+            xml = xml or gerar_xml(caso, 20.0, S / "perfil.xml")
             for k in range(3):
                 sc = G.Geo5("sheeting_check")
                 try: sc.abrir(); sc.importar_xml(xml); sc.copiar_dados(); break

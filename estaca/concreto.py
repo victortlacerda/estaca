@@ -13,10 +13,15 @@ def fctm(fck):
     return 0.3 * fck ** (2 / 3) if fck <= 50 else 2.12 * math.log(1 + 0.11 * fck)
 
 
-def ecs(fck, alfa_e=1.0):
-    """Módulo de elasticidade secante (NBR 6118, 8.2.8), MPa."""
+def ecm(fck):
+    """Módulo do concreto do catálogo NBR 6118 do GEO5 (Ecm), MPa: módulo inicial da tabela 8.1, em GPa inteiros."""
+    return round(ecs(fck, inicial=True) / 1e3) * 1e3
+
+
+def ecs(fck, alfa_e=1.0, inicial=False):
+    """Módulo de elasticidade secante, ou inicial (NBR 6118, 8.2.8), MPa."""
     eci = alfa_e * 5600 * math.sqrt(fck) if fck <= 50 else 21.5e3 * alfa_e * (fck / 10 + 1.25) ** (1 / 3)
-    return min(0.8 + 0.2 * fck / 80, 1.0) * eci
+    return eci if inicial else min(0.8 + 0.2 * fck / 80, 1.0) * eci
 
 
 def _fibras(sec, n=240):
@@ -60,41 +65,36 @@ def barras(sec, arm):
     return y, np.full(len(y), math.pi * (arm["fi"] / 1000) ** 2 / 4)
 
 
-def _sigma_c(e, fcd, fck):
-    ec2 = 0.002 if fck <= 50 else 0.002 + 0.000085 * (fck - 50) ** .53
-    n = 2 if fck <= 50 else 1.4 + 23.4 * ((90 - fck) / 100) ** 4
-    s = 0.85 * fcd * (1 - (1 - np.clip(e / ec2, 0, 1)) ** n)
-    return np.where(e <= 0, 0, s)
+def bloco(fck, circular):
+    """NBR 6118, 17.2.2-e: bloco retangular de tensões, altura λ·x e tensão αc·fcd (10 % menor quando a largura da seção
+    diminui a partir da linha neutra para a borda comprimida, como na seção circular)."""
+    lam = 0.8 if fck <= 50 else 0.8 - (fck - 50) / 400
+    ac = 0.85 if fck <= 50 else 0.85 * (1 - (fck - 50) / 200)
+    return lam, ac * (0.9 if circular else 1.0)
 
 
 def diagrama(sec, arm, fck, fyk, gc, gs, n=400):
     """Pontos (N, M) resistentes de cálculo (kN, kN·m), compressão positiva, da tração simples à compressão simples."""
-    y, A = _fibras(sec)
+    y, A = _fibras(sec, 1200)
     yb, Ab = barras(sec, arm)
     fcd, fyd, h = fck / gc, fyk / gs, sec["altura"]
     ecu = 0.0035 if fck <= 50 else 0.0026 + 0.035 * ((90 - fck) / 100) ** 4
     ec2 = 0.002 if fck <= 50 else 0.002 + 0.000085 * (fck - 50) ** .53
     ds = h / 2 - yb.min()                            # altura útil até a barra mais afastada
-    defs = [(e, -0.01) for e in np.linspace(-0.01, ecu, n // 2)]                       # domínios 1 e 2 (topo, barra)
-    defs += [(ecu, e) for e in np.linspace(-0.01, ecu * (h - ds) / h, n // 4)]         # 3, 4 e 4a
-    out = []
-    for et, es in defs:
-        k = (et - es) / ds
-        e = lambda q: et - k * (h / 2 - q)  # noqa: E731
-        out.append(_esf(e, y, A, yb, Ab, fcd, fck, fyd))
-    yp = h * (ecu - ec2) / ecu                       # domínio 5: gira em torno do ponto com ε = εc2
+    lam, ac = bloco(fck, sec["tipo"] == "circular")
+    defs = [(e, (e + 0.01) / ds) for e in np.linspace(-0.01, ecu, n // 2)]                          # domínios 1 e 2 (topo, curvatura)
+    defs += [(ecu, (ecu - e) / ds) for e in np.linspace(-0.01, ecu * (h - ds) / h, n // 4)]        # 3, 4 e 4a
+    yp = h * (ecu - ec2) / ecu                                                                        # 5: gira em torno de ε = εc2
     for eb in np.linspace(0, ec2, n // 4):
         k = (ec2 - eb) / (h - yp)
-        e = lambda q: ec2 + k * (yp - (h / 2 - q))  # noqa: E731
-        out.append(_esf(e, y, A, yb, Ab, fcd, fck, fyd))
+        defs.append((ec2 + k * yp, k))
+    out = []
+    for et, k in defs:
+        x = et / k if k > 1e-12 else 1e9 if et > 0 else 0.0
+        s = np.where(h / 2 - y <= lam * x, ac * fcd, 0.0) if x > 0 else np.zeros_like(y)
+        sb = np.clip((et - k * (h / 2 - yb)) * ES_ACO, -fyd, fyd)
+        out.append((1e3 * ((s * A).sum() + (sb * Ab).sum()), 1e3 * ((s * A * y).sum() + (sb * Ab * yb).sum())))
     return np.array(out)
-
-
-def _esf(e, y, A, yb, Ab, fcd, fck, fyd):
-    s = _sigma_c(e(y), fcd, fck) * 1e3
-    eb = e(yb)
-    sb = (np.clip(eb * ES_ACO, -fyd, fyd) - _sigma_c(eb, fcd, fck)) * 1e3          # desconta o concreto que a barra ocupa
-    return (s * A).sum() + (sb * Ab).sum(), (s * A * y).sum() + (sb * Ab * yb).sum()
 
 
 def uso(diag, N, M):
@@ -116,10 +116,13 @@ def uso(diag, N, M):
 
 
 def cortante(sec, arm, V, fck, fyk, gc, gs, estribo=None):
-    """NBR 6118, 17.4.2.2. Na seção circular, bw = d (diâmetro) e altura útil até o centro das barras tracionadas."""
-    fcd, ftd = fck / gc, 0.7 * fctm(fck) / gc
-    bw = sec["largura"] - (sec.get("di") or 0)
-    d = altura_util(sec, arm)
+    """NBR 6118, 17.4.2.2. Na seção circular, retângulo equivalente bw = 0,88·D e d = 0,80·D
+    (é o que o GEO5 usa em "Circle pile shear: simplified method", lido dos relatórios dele)."""
+    fcd, ftd = fck / gc, 0.7 * round(fctm(fck), 2) / gc
+    if sec["tipo"] == "circular":
+        bw, d = 0.88 * sec["d"] - (sec.get("di") or 0), 0.8 * sec["d"]
+    else:
+        bw, d = sec["largura"], altura_util(sec, arm)
     v1 = 0.6 * ftd * 1e3 * bw * d
     v2 = 0.27 * (1 - fck / 250) * fcd * 1e3 * bw * d
     asw = 2 * math.pi * (estribo["fi"] / 1000) ** 2 / 4 / estribo["s"] if estribo else 0.0        # 2 ramos, m²/m
@@ -134,7 +137,7 @@ def altura_util(sec, arm):
     return sec["altura"] / 2 + float((-(y[t]) * a[t]).sum() / a[t].sum())
 
 
-TAXAS = {"pile": "estaca (pile), EN 1536", "column": "pilar (column), NBR 6118, 17.3.5.3", "beam": "viga (beam), NBR 6118, 17.3.5.2"}
+TAXAS = {"column": "pilar (column), NBR 6118, 17.3.5.3", "beam": "viga (beam), NBR 6118, 17.3.5.2"}
 RHO_VIGA = ((20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90),              # NBR 6118:2014, tabela 17.3 (%)
             (.150, .150, .150, .164, .179, .194, .208, .211, .219, .226, .233, .239, .245, .251, .256))
 
@@ -146,8 +149,6 @@ def taxa(sec, arm, Nd, fck, fyk, gs, tipo):
     rho, mx = As / Ac, 0.08
     if tipo == "column":
         mn = max(0.15 * max(Nd, 0) / 1e3 / (fyk / gs * Ac), 0.004)
-    elif tipo == "beam":
+    else:
         rho, mn, mx = 0.5 * rho, float(np.interp(fck, *RHO_VIGA)) / 100, 0.04
-    else:                                            # EN 1536: 0,5 %·Ac até 0,5 m²; 25 cm² até 1 m²; depois 0,25 %·Ac
-        mn = (0.005 * Ac if Ac <= 0.5 else 0.0025 if Ac <= 1 else 0.0025 * Ac) / Ac
     return {"tipo": tipo, "As": As * 1e4, "rho": rho, "min": mn, "max": mx, "ok": mn <= rho + 1e-9 and rho <= mx}
