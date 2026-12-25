@@ -1,9 +1,8 @@
-"""Arquivo GEO5 XML com o perfil do caso (solos, camadas, sobrecarga e nível d'água), para levar ao Gravity Wall.
+"""Arquivo GEO5 XML com o perfil do caso (solos, camadas, sobrecarga e nível d'água), para levar ao Pile.
 
-O Gravity Wall não importa XML. O caminho é: o Sheeting Check importa este arquivo (File > Import > GEO5 XML file into
-data), copia os dados (Edit > Copy data) e o Gravity Wall cola num projeto novo (Edit > Paste data into new project),
-que leva Project, Settings, Soils, Surcharge, Earthquake, Profile, Assign, Terrain, Water, FF resistance e Backfill.
-A seção do muro, o terreno inclinado, a frente e a fundação são preenchidos na tela (gravity.py).
+O Pile não importa XML. O caminho é: o Sheeting Check importa este arquivo (File > Import > GEO5 XML file into data),
+copia os dados (Edit > Copy data) e o Pile cola num projeto novo (Edit > Paste data into new project). O resto
+(parâmetros da estaca, cargas, geometria, material, água) é preenchido na tela (pile.py).
 
 O arquivo parte de modelos/sheeting_check_brasil.xml, exportado do próprio GEO5 com as configurações "Brasil"."""
 from __future__ import annotations

@@ -27,10 +27,6 @@ CB = {5: {100: (1, 1.13, 1.354, 1.633, 2.02, 2.45, 2.69, 2.93, 3.275, 3.405, 3.5
           1000: (1, 1.13, 1.354, 1.633, 2.02, 2.466, 2.73, 3.0, 3.473, 3.649, 3.803, 3.922, 3.965, 3.985, 4.0)},
       10: {100: (1, 1.40, 1.90, 2.62, 3.68, 4.85, 5.50, 6.0, 6.647, 6.9275, 7.1925, 7.398, 7.504, 7.539, 7.553),
            1000: (1, 1.40, 1.90, 2.62, 3.68, 4.874, 5.556, 6.31, 7.459, 7.95, 8.366, 8.759, 8.958, 9.09, 9.09)}}
-RB = {5: {100: (1, .945, .8796, .7984, .7095, .6137, .5597, .5076, .4304, .3935, .3517, .3086, .2808, .2622, .2581),
-          1000: (1, .927, .8462, .7386, .6041, .456, .3738, .2981, .1952, .1516, .1094, .0689, .0453, .0304, .0288)},
-      10: {100: (1, .9504, .9041, .8386, .7618, .6841, .6407, .6012, .5429, .5167, .4912, .4685, .4567, .4509, .4484),
-           1000: (1, .935, .85, .755, .635, .51, .445, .395, .285, .242, .195, .135, .11, .082, .080)}}
 NU = (0, .1, .2, .3, .35, .4, .45, .5)
 CV = {100: (.632, .692, .7336, .780, .811, .854, .916, 1), 1000: (.7155, .7414, .7646, .797, .826, .869, .926, 1)}
 RV = {100: .873, 500: .825}                                                        # valor em ν = 0; reta até 1 em ν = 0,5
@@ -53,23 +49,24 @@ def fatores(ld, K, EbEs, nu):
     f["Rk"] = _familia(RK, ld, lambda c: _log(K, K_, c))
     e = max(EbEs, 1.0)
     f["Cb"] = _familia(CB, ld, lambda q: _familia(q, K, lambda c: _log(e, EB, c), True))
-    f["Rb"] = _familia(RB, ld, lambda q: _familia(q, K, lambda c: _log(e, EB, c), True))
     f["Cv"] = _familia(CV, K, lambda c: float(np.interp(nu, NU, c)), True)
     f["Rv"] = _familia(RV, K, lambda a: a + (1 - a) * nu / .5, True)
     f["beta"] = f["beta0"] * f["Ck"] * f["Cb"] * f["Cv"]
-    f["I"] = f["I0"] * f["Rk"] * f["Rb"] * f["Rv"]
+    f["I"] = f["I0"] * f["Rk"] * f["Rv"]
     return f
 
 
-def curva(Rs, Rb, l, d, Ep, Ra, Es, Eb, nu, slim):
-    """Rs e Rb em kN (sem fatores de segurança); módulos em MPa; slim em mm."""
+def curva(Rs, Rb, l, d, Ep, Ra, A, Es, razao, nu, slim):
+    """Rs e Rb em kN (sem fatores de segurança); módulos em MPa; A = área do concreto (m²); razao = Edef na ponta / Edef médio no fuste; slim em mm."""
     K = Ep * Ra / Es
-    f = fatores(l / d, K, Eb / Es, nu)
+    f = fatores(l / d, K, razao, nu)
     b = f["beta"]
     Rsy = Rs / (1 - b)
     sy = f["I"] * Rsy / (d * Es)                        # kN/(m·MPa) = mm
     Pu = Rs + Rb
-    su = sy + (Pu - Rsy) * f["I"] / (b * d * Es)        # depois de Rsy só a ponta recebe carga
-    R = lambda s: s / sy * Rsy if s <= sy else min(Rsy + (s - sy) * b * d * Es / f["I"], Pu)  # noqa: E731
-    rec = lambda P: P / Rsy * sy if P <= Rsy else sy + (P - Rsy) * f["I"] / (b * d * Es) if P <= Pu else math.inf  # noqa: E731
-    return {**f, "K": K, "Es": Es, "Eb": Eb, "nu": nu, "Rsy": Rsy, "sy": sy, "Pu": Pu, "su": su, "slim": slim, "R_slim": R(slim), "R": R, "recalque": rec}
+    comp = max(Pu - Rsy, 0.0) * l / (A * Ep)            # encurtamento da estaca com a carga que passa de Rsy
+    su = sy + (Rb * f["I"] / (b * d * Es) + comp if Pu > Rsy else 0.0)
+    m = (Pu - Rsy) / (su - sy) if Pu > Rsy else 0.0     # depois de Rsy só a ponta recebe carga: reta até (su, Pu)
+    R = lambda s: min(s / sy * Rsy if s <= sy else Rsy + (s - sy) * m, Pu)  # noqa: E731
+    rec = lambda P: P / Rsy * sy if P <= min(Rsy, Pu) else sy + (P - Rsy) / m if P <= Pu else math.inf  # noqa: E731
+    return {**f, "K": K, "Es": Es, "razao": razao, "nu": nu, "Rsy": Rsy, "sy": sy, "Pu": Pu, "su": su, "comp": comp, "slim": slim, "R_slim": R(slim), "R": R, "recalque": rec}

@@ -47,9 +47,10 @@ def media(c, campo):
 
 def assentamento(c, v, s, Ep):
     g = c["geometria"]
-    Es, Eb = media(c, "Es")
+    Es, _ = media(c, "Es")
+    Edm, Edb = media({**c, "camadas": [{**q, "Edef": horizontal.edef(q["Eoed"], q["nu"])} for q in c["camadas"]]}, "Edef")
     nu, _ = media(c, "nu")
-    cv = recalque.curva(v["Rs"], v["Rb"], v["l"], s["d"], Ep, s["Ra"], Es, Eb, nu, c["slim"])
+    cv = recalque.curva(v["Rs"], v["Rb"], v["l"], s["d"], Ep, s["Ra"], s["A"], Es, Edb / Edm, nu, c["slim"])
     cg = []
     for q in c["cargas"]:
         if q["tipo"] == "service":

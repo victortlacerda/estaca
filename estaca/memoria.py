@@ -134,11 +134,16 @@ def cap_recalque(d, c, r, figs):
     d.h(1, "Recalque")
     d.p("Curva carga-recalque linear de Poulos e Davis (1980). Até a carga Rsy, em que o atrito do fuste se esgota, fuste e ponta trabalham juntos; "
         "depois dela, só a ponta recebe carga. Os fatores saem dos ábacos do livro, reproduzidos na ajuda do GEO5.")
-    d.eq(rf"K=\frac{{E_p\,R_a}}{{E_s}}=\frac{{{tx(r['Ep'], 0)}\cdot{tx(s['Ra'], 3)}}}{{{tx(a['Es'])}}}={tx(a['K'], 0)}\qquad \frac{{l}}{{d}}={tx(l / s['d'])}\qquad \frac{{E_b}}{{E_s}}={tx(a['Eb'] / a['Es'])}\qquad \nu_s={tx(a['nu'])}")
+    d.eq(rf"K=\frac{{E_p\,R_a}}{{E_s}}=\frac{{{tx(r['Ep'], 0)}\cdot{tx(s['Ra'], 3)}}}{{{tx(a['Es'])}}}={tx(a['K'], 0)}\qquad \frac{{l}}{{d}}={tx(l / s['d'])}\qquad \frac{{E_b}}{{E_f}}={tx(a['razao'])}\qquad \nu_s={tx(a['nu'])}")
+    d.p("Es e νs são médias ponderadas pela espessura das camadas ao longo do fuste. Eb/Ef é a razão entre o módulo de deformação Edef da camada da ponta e a média do fuste, com Edef = Eoed·(1 − 2ν²/(1 − ν)).")
     d.eq(rf"\beta=\beta_0\,C_k\,C_b\,C_v={tx(a['beta0'], 3)}\cdot{tx(a['Ck'], 3)}\cdot{tx(a['Cb'], 3)}\cdot{tx(a['Cv'], 3)}={tx(a['beta'], 4)}")
-    d.eq(rf"I=I_0\,R_k\,R_b\,R_v={tx(a['I0'], 4)}\cdot{tx(a['Rk'], 3)}\cdot{tx(a['Rb'], 3)}\cdot{tx(a['Rv'], 3)}={tx(a['I'], 4)}")
+    d.eq(rf"I=I_0\,R_k\,R_h\,R_v={tx(a['I0'], 4)}\cdot{tx(a['Rk'], 3)}\cdot 1{{,}}00\cdot{tx(a['Rv'], 3)}={tx(a['I'], 4)}")
+    d.p("Rh = 1,00: não se considera camada incompressível abaixo da ponta.")
     d.eq(rf"R_{{sy}}=\frac{{R_s}}{{1-\beta}}=\frac{{{tx(r['vertical']['Rs'])}}}{{1-{tx(a['beta'], 4)}}}={tx(a['Rsy'])}\ kN\qquad s_y=\frac{{I\,R_{{sy}}}}{{d\,E_s}}={tx(a['sy'], 1)}\ mm")
-    d.p(f"Es é a média ponderada ao longo do fuste e Eb é o módulo na ponta. Para o recalque máximo de {br(a['slim'], 1)} mm, a carga na cabeça é de {br(a['R_slim'])} kN.")
+    if a["Pu"] > a["Rsy"]:
+        d.p(f"A partir daí a curva é a reta até a resistência última Ru = Rs + Rb = {br(a['Pu'])} kN. O recalque nessa carga soma o da ponta e o encurtamento da estaca com a carga que passa de Rsy, regra tirada dos relatórios do GEO5:")
+        d.eq(rf"s_u=s_y+\frac{{I\,R_b}}{{\beta\,d\,E_s}}+\frac{{(R_u-R_{{sy}})\,l}}{{A\,E_p}}={tx(a['su'], 1)}\ mm")
+    d.p(f"Para o recalque máximo de {br(a['slim'], 1)} mm, a carga na cabeça é de {br(a['R_slim'])} kN.")
     d.img(figs.get("recalque"), "Curva carga-recalque")
     for q in a["cargas"]:
         d.p(f"{q['carga']}, N = {br(q['N'])} kN: " + ("a carga passa da resistência última da estaca" if math.isinf(q["s"]) else f"recalque de {br(q['s'], 1)} mm") + f", contra o máximo de {br(a['slim'], 1)} mm: **{ok(q['ok'])}**.")
