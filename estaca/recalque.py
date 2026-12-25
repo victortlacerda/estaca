@@ -53,10 +53,11 @@ def fatores(ld, K, EbEs, nu):
 
 
 def curva(Rs, Rb, l, d, Ep, A, Es, razao, nu, slim, eta=1.0):
-    """Rs e Rb em kN (sem fatores de segurança); módulos em MPa; d e A = diâmetro e área (m²) do círculo
-    cheio de mesma área; razao = Edef na ponta / Edef médio no fuste;
+    """Rs e Rb em kN (sem fatores de segurança); módulos em MPa; d = diâmetro do círculo de mesma área
+    externa e A = área do concreto (m²), que no tubo é a da parede; razao = Edef na ponta / Edef médio no fuste;
     slim em mm; eta = eficiência no grupo, que no GEO5 reduz só a resistência última."""
-    K = Ep / Es                                         # Ra = 1 também no tubo, como nos relatórios do GEO5
+    Ra = A / (math.pi * d * d / 4)                      # razão de área de Poulos: 1 na estaca maciça
+    K = Ep * Ra / Es
     f = fatores(l / d, K, razao, nu)
     b = f["beta"]
     Rsy = Rs / (1 - b)
@@ -70,4 +71,4 @@ def curva(Rs, Rb, l, d, Ep, A, Es, razao, nu, slim, eta=1.0):
     m = (Pu - Rsy) / (su - sy) if Pu > Rsy else 0.0     # depois de Rsy só a ponta recebe carga: reta até (su, Pu)
     R = lambda s: min(s / sy * Rsy if s <= sy else Rsy + (s - sy) * m, Pu)  # noqa: E731
     rec = lambda P: P / Rsy * sy if P <= min(Rsy, Pu) else sy + (P - Rsy) / m if P <= Pu else math.inf  # noqa: E731
-    return {**f, "K": K, "Es": Es, "razao": razao, "nu": nu, "Rsy": Rsy, "Rsy0": Rsy0, "sy0": sy0, "sy": sy, "Pu": Pu, "su": su, "comp": comp, "slim": slim, "R_slim": R(slim), "R": R, "recalque": rec}
+    return {**f, "K": K, "Ra": Ra, "Es": Es, "razao": razao, "nu": nu, "Rsy": Rsy, "Rsy0": Rsy0, "sy0": sy0, "sy": sy, "Pu": Pu, "su": su, "comp": comp, "slim": slim, "R_slim": R(slim), "R": R, "recalque": rec}

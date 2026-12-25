@@ -46,7 +46,7 @@ def _num(d, k, onde, padrao=None, minimo=None, positivo=False, opcional=False, c
 
 def secao(g):
     """Propriedades da seção. d: largura que recebe a reação do solo (diâmetro ou lado); d_eq: diâmetro do círculo de mesma área,
-    que entra nos ábacos de recalque. No recalque o GEO5 toma a estaca tubular como cheia, com a área A_base."""
+    que entra nos ábacos de recalque. A: área real do concreto; A_base: área externa, da ponta."""
     t = g["secao"]
     if t in ("circular", "pipe"):
         d, di = g["d"], (g["d"] - 2 * g["t"] if t == "pipe" else 0.0)

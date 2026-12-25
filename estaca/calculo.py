@@ -6,12 +6,12 @@ import math
 from . import caso as C, concreto, horizontal, recalque, vertical
 
 
-def peso(c, s):
-    """Peso próprio da estaca com o empuxo da água abaixo do NA. No tubo o GEO5 usa a área do círculo cheio."""
+def peso(c, s, como_geo5=False):
+    """Peso próprio da estaca com o empuxo da água abaixo do NA, com a área real da seção. No tubo o GEO5 usa o círculo cheio."""
     g = c["geometria"]
     topo, base = g["hz"] - g["h"], g["hz"] - g["h"] + g["l"]
     sub = min(max(base - max(c["na"], topo), 0.0), g["l"])
-    return s["A_base"] * (c["material"]["gamma"] * g["l"] - c["gamma_w"] * sub)
+    return s["A_base" if como_geo5 else "A"] * (c["material"]["gamma"] * g["l"] - c["gamma_w"] * sub)
 
 
 def verificar_vertical(c, v, Wp):
@@ -44,12 +44,12 @@ def media(c, campo):
     return s / (z1 - z0), vertical.camada(c, z1)[campo]
 
 
-def assentamento(c, v, s, Ep):
+def assentamento(c, v, s, Ep, como_geo5=False):
     g = c["geometria"]
     Es, _ = media(c, "Es")
     Edm, Edb = media({**c, "camadas": [{**q, "Edef": horizontal.edef(q["Eoed"], q["nu"])} for q in c["camadas"]]}, "Edef")
     nu, _ = media(c, "nu")
-    cv = recalque.curva(v["Rs"], v["Rb"], v["l"], s["d_eq"], Ep, s["A_base"], Es, Edb / Edm, nu, c["slim"], g["eta_g"])
+    cv = recalque.curva(v["Rs"], v["Rb"], v["l"], s["d_eq"], Ep, s["A_base" if como_geo5 else "A"], Es, Edb / Edm, nu, c["slim"], g["eta_g"])
     cg = []
     for q in c["cargas"]:
         if q["tipo"] == "service":
@@ -91,14 +91,15 @@ def lateral(c, s, Ep):
     return {"cargas": out, "diagrama": diag.tolist()}
 
 
-def calcular(c):
+def calcular(c, como_geo5=False):
+    """como_geo5: só para a comparação; no peso próprio e no recalque o tubo entra como maciço, que é a regra do GEO5."""
     s = C.secao(c["geometria"])
     mt = c["material"]
     Ep = mt["Ecm"] or concreto.ecm(mt["fck"])
     v = vertical.calcular(c, s)
-    Wp = peso(c, s)
+    Wp = peso(c, s, como_geo5)
     vv = verificar_vertical(c, v, Wp)
-    a = assentamento(c, v, s, Ep)
+    a = assentamento(c, v, s, Ep, como_geo5)
     h = lateral(c, s, Ep)
     ver = {"vertical": all(q["ok"] for q in vv), "recalque": all(q["ok"] for q in a["cargas"]),
            "secao": all(q["ok"] for q in h["cargas"] if "ok" in q), "deslocamento": all(q["ok_u"] for q in h["cargas"] if "ok_u" in q)}
@@ -108,12 +109,12 @@ def calcular(c):
     if a["fora"]:
         av.append("Recalque: " + ", ".join(a["fora"]) + " fora da faixa em que a leitura dos ábacos foi conferida com o GEO5 (l/d de 3 a 40, K de 100 a 10000, Eb/Ef até 20).")
     if s["di"]:
-        cheio = s["A_base"] / s["A"]
-        av.append(f"Estaca tubular: como o GEO5, o app usa o círculo cheio no peso próprio e no recalque (o peso sai {cheio:.1f} vezes o da parede).".replace(".", ",", 1)
-                  + (" Na tração isso é a favor da carga: confira com o peso real." if any(q["tracao"] for q in vv) else ""))
+        av.append("Estaca tubular: o app usa a área real da parede no peso próprio e no recalque. O GEO5 usa a estaca maciça, com peso de "
+                  + f"{s['A_base'] / s['A']:.1f}".replace(".", ",") + " vezes o da parede"
+                  + ("; na tração, o fator de segurança do GEO5 sai maior que o real." if any(q["tracao"] for q in vv) else "."))
     if not c["u_adm"]:
         av.append("Sem deslocamento horizontal admissível: o deslocamento é calculado, mas não é verificado.")
     if vertical.camada(c, c["geometria"]["hz"] + v["l"])["z_topo"] > c["geometria"]["hz"] + v["l"] - 1e-9:
         av.append("A ponta da estaca fica exatamente no limite entre duas camadas; a ponta usa a camada de baixo.")
-    return {"secao": s, "Ep": Ep, "vertical": v, "Wp": Wp, "ver_vertical": vv, "recalque": a, "horizontal": h, "verificacoes": ver,
+    return {"secao": s, "Ep": Ep, "vertical": v, "Wp": Wp, "Wp_geo5": peso(c, s, True), "ver_vertical": vv, "recalque": a, "horizontal": h, "verificacoes": ver,
             "ok": all(ver.values()), "avisos": av}

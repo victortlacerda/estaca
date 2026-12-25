@@ -1,0 +1,106 @@
+{
+  "nome": "Estaca tubular tracionada",
+  "metodo": "navfac",
+  "modelo_kh": "linear",
+  "verificacao": "SF",
+  "SFcp": 2.0,
+  "SFtp": 2.0,
+  "geometria": {
+    "secao": "pipe",
+    "d": 0.6,
+    "l": 16,
+    "h": 0.0,
+    "hz": 0.8,
+    "tecnologia": "cravada",
+    "t": 0.1,
+    "c_base": 1.0
+  },
+  "camadas": [
+    {
+      "nome": "Areia fofa",
+      "gamma": 18.0,
+      "gamma_sat": 20.0,
+      "nu": 0.3,
+      "Eoed": 9,
+      "Es": 12,
+      "beta": 10,
+      "k": 60,
+      "nh": 4.5,
+      "E": 8.0,
+      "drenado": true,
+      "phi": 27,
+      "espessura": 5
+    },
+    {
+      "nome": "Areia media",
+      "gamma": 18.0,
+      "gamma_sat": 20.0,
+      "nu": 0.3,
+      "Eoed": 20,
+      "Es": 26,
+      "beta": 10,
+      "k": 90,
+      "nh": 4.5,
+      "E": 8.0,
+      "drenado": true,
+      "phi": 31,
+      "espessura": 5
+    },
+    {
+      "nome": "Areia compacta",
+      "gamma": 18.0,
+      "gamma_sat": 20.0,
+      "nu": 0.3,
+      "Eoed": 50,
+      "Es": 60,
+      "beta": 10,
+      "k": 150,
+      "nh": 4.5,
+      "E": 8.0,
+      "drenado": true,
+      "phi": 35
+    }
+  ],
+  "na": 2.0,
+  "peso_proprio": false,
+  "cargas": [
+    {
+      "nome": "Vento",
+      "tipo": "design",
+      "N": -500,
+      "Mx": 0,
+      "My": 0,
+      "Hx": 30,
+      "Hy": 0
+    },
+    {
+      "nome": "Servico",
+      "tipo": "service",
+      "N": 300,
+      "Mx": 0,
+      "My": 0,
+      "Hx": 20,
+      "Hy": 0
+    }
+  ],
+  "kdc": 15,
+  "Nq": null,
+  "Nc": null,
+  "Np": 30,
+  "slim": 25.0,
+  "u_adm": 10.0,
+  "material": {
+    "gamma": 25.0,
+    "fck": 25,
+    "fyk": 500
+  },
+  "gama_c": 1.4,
+  "gama_sa": 1.15,
+  "armadura": {
+    "n": 14,
+    "fi": 16,
+    "cob": 30,
+    "estribo_fi": 8,
+    "estribo_s": 150
+  }
+}

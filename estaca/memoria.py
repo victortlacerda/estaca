@@ -70,7 +70,9 @@ def dados(d, c, r, figs):
     d.tab(["Carga", "Tipo", "N (kN)", "Mx (kN·m)", "My (kN·m)", "Hx (kN)", "Hy (kN)"],
           [[q["nome"], "projeto (Design)" if q["tipo"] == "design" else "serviço (Service)"] + [br(q[k]) for k in ("N", "Mx", "My", "Hx", "Hy")] for q in c["cargas"]],
           "N positivo comprime. Na convenção do GEO5, com Hx e My positivos, o momento alivia a flexão causada pela força.", "Cargas (quadro Load)")
-    d.p(f"Peso próprio da estaca, descontado o empuxo da água: Wp = {br(r['Wp'])} kN, " + ("somado à carga vertical." if c["peso_proprio"] else "não somado à carga de compressão (opção Consider the self weight of pile desligada); na tração ele alivia a carga, como no GEO5."))
+    d.p(f"Peso próprio da estaca, descontado o empuxo da água: Wp = {br(r['Wp'])} kN, " + ("somado à carga vertical." if c["peso_proprio"] else "não somado à carga de compressão (opção Consider the self weight of pile desligada); na tração ele alivia a carga."))
+    if s["di"]:
+        d.p(f"O peso usa a área real da parede do tubo, A = {br(s['A'], 4)} m². O GEO5 usa a estaca maciça e chega a Wp = {br(r['Wp_geo5'])} kN; na tração esse peso maior aumentaria o fator de segurança sem que a estaca o tenha, por isso esta memória não o adota.")
     d.h(2, "Materiais e armadura")
     d.lista([f"Concreto: fck = {br(mt['fck'], 0)} MPa, Ecm = {br(r['Ep'], 0)} MPa{'' if mt['Ecm'] else ' (NBR 6118, tabela 8.1, como no catálogo do GEO5)'}, γ = {br(mt['gamma'])} kN/m³, γc = {br(c['gama_c'])}.",
              f"Aço: fyk = {br(mt['fyk'], 0)} MPa, γs = {br(c['gama_sa'])}.",
@@ -134,11 +136,11 @@ def cap_recalque(d, c, r, figs):
     d.h(1, "Recalque")
     d.p("Curva carga-recalque linear de Poulos e Davis (1980). Até a carga Rsy, em que o atrito do fuste se esgota, fuste e ponta trabalham juntos; "
         "depois dela, só a ponta recebe carga. Os fatores saem dos ábacos do livro, com a leitura que o GEO5 faz deles, medida no próprio programa.")
-    d.eq(rf"K=\frac{{E_p}}{{E_s}}=\frac{{{tx(r['Ep'], 0)}}}{{{tx(a['Es'])}}}={tx(a['K'], 0)}\qquad \frac{{l}}{{d}}={tx(l / s['d_eq'])}\qquad \frac{{E_b}}{{E_f}}={tx(a['razao'])}\qquad \nu_s={tx(a['nu'])}")
+    d.eq(rf"K=\frac{{E_p\,R_a}}{{E_s}}=\frac{{{tx(r['Ep'], 0)}\cdot{tx(a['Ra'], 3)}}}{{{tx(a['Es'])}}}={tx(a['K'], 0)}\qquad \frac{{l}}{{d}}={tx(l / s['d_eq'])}\qquad \frac{{E_b}}{{E_f}}={tx(a['razao'])}\qquad \nu_s={tx(a['nu'])}")
     if s["tipo"] == "retangular":
         d.p(f"Nos ábacos, d é o diâmetro do círculo com a mesma área da seção quadrada: d = {br(s['d_eq'], 3)} m, como no GEO5.")
     elif s["di"]:
-        d.p("No recalque a estaca tubular entra como cheia (Ra = 1 e área do círculo externo), que é o que o GEO5 faz. Com a área só da parede, o recalque seria um pouco maior.")
+        d.p(f"Ra = A/(π·d²/4) = {br(a['Ra'], 3)} é a razão entre a área da parede e a do círculo externo. O GEO5 toma Ra = 1, como se a estaca fosse maciça, e por isso dá um recalque menor.")
     d.p("Es e νs são médias ponderadas pela espessura das camadas ao longo do fuste. Eb/Ef é a razão entre o módulo de deformação Edef da camada da ponta e a média do fuste, com Edef = Eoed·(1 − 2ν²/(1 − ν)).")
     d.eq(rf"\beta=\beta_0\,C_k\,C_b\,C_v={tx(a['beta0'], 3)}\cdot{tx(a['Ck'], 3)}\cdot{tx(a['Cb'], 3)}\cdot{tx(a['Cv'], 3)}={tx(a['beta'], 4)}")
     d.eq(rf"I=I_0\,R_k\,R_h\,R_v={tx(a['I0'], 4)}\cdot{tx(a['Rk'], 3)}\cdot 1{{,}}00\cdot{tx(a['Rv'], 3)}={tx(a['I'], 4)}")

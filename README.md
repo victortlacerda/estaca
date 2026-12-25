@@ -39,7 +39,8 @@ Seis casos calculados no app e no GEO5 2024 em 24 e 25/12/2026 (`python testes_g
 
 Os recalques em mm ficam dentro de 3 % ou do arredondamento do relatório (0,1 mm). Com várias cargas
 de projeto a seção é comparada na mais desfavorável, a que o GEO5 mostra. Na cabeça sem giro, o GEO5 recebe o momento de engastamento calculado pelo app.
-A estaca tubular entra como cheia no peso próprio e no recalque, como faz o GEO5; o app avisa.
+O GEO5 trata a estaca tubular
+como maciça no peso próprio e no recalque. O app dimensiona com a área real da parede e só usa a regra do GEO5 na tabela de comparação.
 
 ## O que não faz
 
