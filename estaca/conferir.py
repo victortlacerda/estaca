@@ -48,9 +48,10 @@ def comparar(c, r, geo):
     par("Cortante máximo (kN)", max(q["V"] for q in h), geo["Vmax"])
     par("Momento máximo (kN·m)", max(q["M"] for q in h), geo["Mmax"])
     pj = [q for q in h if q["tipo"] == "design"]
-    if len(pj) == 1:                    # com várias cargas o GEO5 mostra só a mais desfavorável
-        par("NRd da seção (kN)", pj[0]["R_NM"][0], geo["NRd"])
-        par("MRd da seção (kN·m)", pj[0]["R_NM"][1], geo["MRd"])
+    if pj:                              # com várias cargas o GEO5 mostra só a mais desfavorável
+        pior = max(pj, key=lambda q: q["uso_flexao"])
+        par("NRd da seção (kN)", pior["R_NM"][0], geo["NRd"])
+        par("MRd da seção (kN·m)", pior["R_NM"][1], geo["MRd"])
         par("VRd da seção (kN)", pj[0]["cortante"]["VRd"], geo["VRd"])
         if geo["rho"] is not None:
             par("Taxa de armadura (%)", 100 * pj[0]["taxa"]["rho"], geo["rho"], 3, 0.0015)

@@ -33,10 +33,11 @@ O preenchimento está em `estaca/geo5/pile.py` e a comparação em `estaca/confe
 - kh: a profundidade z do kh crescente conta a partir do terreno original, mesmo com escavação hz (medido no modelo CSN). A solução do GEO5 é a
   da malha fina: com 30 trechos iguais o deslocamento sai até 1 a 7 % diferente quando o limite de camada cai no meio de um trecho.
 - Concreto (NBR 6118, deduzido dos relatórios): bloco retangular com 0,85·0,9·fcd na seção circular, sem descontar as barras; cortante
-  com bw = 0,88·D e d = 0,80·D.
+  com bw = 0,88·D e d = 0,80·D. Seção quadrada: flexão composta na diagonal (45°) com 0,85·fcd, sem descontar as barras (`testes_geo5/k8.py`).
 - Poulos: Es médio pela espessura; Cb pela razão entre Edef da ponta e Edef médio do fuste; I = I0·Rk·Rh·Rv; depois de Rsy, reta até
   su = sy + I·Rb/(β·d·Es) + (Ru − Rsy)·l/(A·Ep), com Ru = ηg·(Rs + Rb); se Rsy passa de Ru, a curva para em Ru. Seção quadrada: d é o do
-  círculo de mesma área. Tubular: entra como cheia (Ra = 1, A do círculo externo). As tabelas do app foram ajustadas a 69 leituras feitas no
+  círculo de mesma área. Tubular: entra como cheia (Ra = 1, A do círculo externo), e o peso próprio
+  também é o do círculo cheio. As tabelas do app foram ajustadas a 69 leituras feitas no
   GEO5 (`testes_geo5/medidas`, `testes_geo5/ajustar_abacos.py`), porque ele se afasta das figuras do livro em até 15 % nas estacas longas.
 - Relatório de referência: `testes_geo5/relatorio_referencia.txt` (d = 1,00, l = 12,00; o solo 1 entrou como cohesionless com φ = 50 e δ = 0,6
   por engano do roteiro; serve para calibrar, não como caso real). Nq calculado = 9,50 para φ = 29,5 (igual à interpolação do app).

@@ -24,9 +24,14 @@ def ecs(fck, alfa_e=1.0, inicial=False):
     return eci if inicial else min(0.8 + 0.2 * fck / 80, 1.0) * eci
 
 
+def altura_flexao(sec):
+    """O GEO5 verifica a seção quadrada na diagonal, a direção mais fraca: altura a·√2. Conferido em testes_geo5/k8.py."""
+    return sec["d"] if sec["tipo"] == "circular" else sec["altura"] * math.sqrt(2)
+
+
 def _fibras(sec, n=240):
-    """Faixas horizontais da seção de concreto: altura y (m, para cima do centro) e área (m²)."""
-    h = sec["altura"]
+    """Faixas da seção de concreto na direção da flexão: altura y (m, para cima do centro) e área (m²)."""
+    h = altura_flexao(sec)
     y = (np.arange(n) + .5) / n * h - h / 2
     if sec["tipo"] == "circular":
         r = sec["d"] / 2
@@ -35,7 +40,7 @@ def _fibras(sec, n=240):
             ri = sec["di"] / 2
             b = b - 2 * np.sqrt(np.maximum(ri * ri - y * y, 0))
     else:
-        b = np.full(n, sec["largura"])
+        b = h - 2 * np.abs(y)
     return y, b * h / n
 
 
@@ -78,8 +83,9 @@ def bloco(fck, circular):
 def diagrama(sec, arm, fck, fyk, gc, gs, n=400):
     """Pontos (N, M) resistentes de cálculo (kN, kN·m), compressão positiva, da tração simples à compressão simples."""
     y, A = _fibras(sec, 1200)
-    yb, Ab = barras(sec, arm)
-    fcd, fyd, h = fck / gc, fyk / gs, sec["altura"]
+    p = posicoes(sec, arm)
+    yb, Ab = p[:, 1] if sec["tipo"] == "circular" else (p[:, 0] + p[:, 1]) / math.sqrt(2), math.pi * p[:, 2] ** 2 / 4
+    fcd, fyd, h = fck / gc, fyk / gs, altura_flexao(sec)
     ecu = 0.0035 if fck <= 50 else 0.0026 + 0.035 * ((90 - fck) / 100) ** 4
     ec2 = 0.002 if fck <= 50 else 0.002 + 0.000085 * (fck - 50) ** .53
     ds = h / 2 - yb.min()                            # altura útil até a barra mais afastada

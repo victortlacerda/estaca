@@ -7,11 +7,11 @@ from . import caso as C, concreto, horizontal, recalque, vertical
 
 
 def peso(c, s):
-    """Peso próprio da estaca com o empuxo da água abaixo do NA."""
+    """Peso próprio da estaca com o empuxo da água abaixo do NA. No tubo o GEO5 usa a área do círculo cheio."""
     g = c["geometria"]
     topo, base = g["hz"] - g["h"], g["hz"] - g["h"] + g["l"]
     sub = min(max(base - max(c["na"], topo), 0.0), g["l"])
-    return s["A"] * (c["material"]["gamma"] * g["l"] - c["gamma_w"] * sub)
+    return s["A_base"] * (c["material"]["gamma"] * g["l"] - c["gamma_w"] * sub)
 
 
 def verificar_vertical(c, v, Wp):
@@ -107,6 +107,10 @@ def calcular(c):
         av.append("Sem carga de serviço (Service): o recalque da estaca não foi verificado.")
     if a["fora"]:
         av.append("Recalque: " + ", ".join(a["fora"]) + " fora da faixa em que a leitura dos ábacos foi conferida com o GEO5 (l/d de 3 a 40, K de 100 a 10000, Eb/Ef até 20).")
+    if s["di"]:
+        cheio = s["A_base"] / s["A"]
+        av.append(f"Estaca tubular: como o GEO5, o app usa o círculo cheio no peso próprio e no recalque (o peso sai {cheio:.1f} vezes o da parede).".replace(".", ",", 1)
+                  + (" Na tração isso é a favor da carga: confira com o peso real." if any(q["tracao"] for q in vv) else ""))
     if not c["u_adm"]:
         av.append("Sem deslocamento horizontal admissível: o deslocamento é calculado, mas não é verificado.")
     if vertical.camada(c, c["geometria"]["hz"] + v["l"])["z_topo"] > c["geometria"]["hz"] + v["l"] - 1e-9:

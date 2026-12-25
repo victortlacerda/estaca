@@ -152,7 +152,7 @@ function secao(m) {
   if (hz > 0) s += `<rect x="${xa}" y="${pz(0)}" width="${xl - 30 - xa}" height="${hz * k}" fill="#fff" opacity=".8"/>`;
   s += `<line x1="${xa}" y1="${pz(0)}" x2="${xb}" y2="${pz(0)}" stroke="#2e7d32" stroke-width="1.6" stroke-dasharray="7 4"/><text x="${xa + 4}" y="${pz(0) - 5}">terreno original (OG)</text>`;
   s += `<line x1="${xa}" y1="${pz(hz)}" x2="${xl - 30}" y2="${pz(hz)}" stroke="#7b1f1f" stroke-width="2"/>`;
-  if (hz > 0) s += `<text x="${xa + 4}" y="${pz(hz) - 5}">terreno acabado (FG)</text>`;
+  if (hz > 0) s += `<text x="${xa + 4}" y="${pz(hz) + 14}">terreno acabado (FG)</text>`;
   if (m.na < zb) s += `<line x1="${xa}" y1="${pz(m.na)}" x2="${xb}" y2="${pz(m.na)}" stroke="#1565c0" stroke-width="1.4" stroke-dasharray="7 4"/>`;
   if (m.na < zb) caixa("c.na", xa + 36, pz(m.na) + 12, m.na, "NA ");
   s += `<rect x="${xc - e}" y="${pz(m.topo)}" width="${2 * e}" height="${L * k}" fill="#c9ccd1" stroke="#6a1b7a" stroke-width="1.8"/>`;

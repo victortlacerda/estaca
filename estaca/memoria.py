@@ -183,7 +183,7 @@ def cap_horizontal(d, c, r, figs):
             if "ok_u" in q:
                 d.p(f"{q['carga']}: deslocamento de {br(q['u'], 1)} mm, contra o admissível de {br(c['u_adm'], 1)} mm: **{ok(q['ok_u'])}**.")
     d.h(2, "Seção de concreto armado")
-    d.p("Flexão composta e cortante pela NBR 6118. No concreto, bloco retangular de tensões (17.2.2-e)" + (", com 0,9·0,85·fcd porque a seção circular estreita para a borda comprimida" if s["tipo"] == "circular" else ", com 0,85·fcd") + "; no aço, patamar em fyd. A resistência à flexão com N é tomada na reta que liga a origem ao ponto da carga (excentricidade constante).")
+    d.p("Flexão composta e cortante pela NBR 6118. No concreto, bloco retangular de tensões (17.2.2-e)" + (", com 0,9·0,85·fcd porque a seção circular estreita para a borda comprimida" if s["tipo"] == "circular" else ", com 0,85·fcd; a seção quadrada é verificada na diagonal, a direção mais fraca, como no GEO5") + "; no aço, patamar em fyd. A resistência à flexão com N é tomada na reta que liga a origem ao ponto da carga (excentricidade constante).")
     d.eq(rf"f_{{cd}}=\frac{{{tx(mt['fck'], 0)}}}{{{tx(c['gama_c'])}}}={tx(mt['fck'] / c['gama_c'])}\ MPa\qquad f_{{yd}}=\frac{{{tx(mt['fyk'], 0)}}}{{{tx(c['gama_sa'])}}}={tx(mt['fyk'] / c['gama_sa'])}\ MPa")
     pj = [q for q in h if q["tipo"] == "design"]
     d.tab(["Carga", "NSd (kN)", "MSd (kN·m)", "NRd (kN)", "MRd (kN·m)", "Uso"], [[q["carga"], br(q["N"]), br(q["M"]), br(q["R_NM"][0]), br(q["R_NM"][1]), br(100 * q["uso_flexao"], 1) + " %"] for q in pj], titulo="Flexão composta")
