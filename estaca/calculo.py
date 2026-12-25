@@ -17,11 +17,10 @@ def peso(c, s):
 def verificar_vertical(c, v, Wp):
     out, eta = [], c["geometria"]["eta_g"]
     for q in c["cargas"]:
-        if q["tipo"] != "design":
-            continue
-        N, W = q["N"], Wp if c["peso_proprio"] else 0.0
+        N = q["N"]                                   # o GEO5 verifica todas as cargas, de projeto e de serviço
+        W = Wp if c["peso_proprio"] else min(Wp, max(-N, 0.0))        # na tração o peso próprio sempre alivia a carga
         S = N + W
-        trac = S < 0
+        trac = S < 0 or (N < 0 and not c["peso_proprio"])
         r = {"carga": q["nome"], "N": N, "Wp": W, "S": S, "tracao": trac}
         if c["verificacao"] == "SF":
             r["R"] = eta * (v["Rs"] if trac else v["Rs"] + v["Rb"])
@@ -50,7 +49,7 @@ def assentamento(c, v, s, Ep):
     Es, _ = media(c, "Es")
     Edm, Edb = media({**c, "camadas": [{**q, "Edef": horizontal.edef(q["Eoed"], q["nu"])} for q in c["camadas"]]}, "Edef")
     nu, _ = media(c, "nu")
-    cv = recalque.curva(v["Rs"], v["Rb"], v["l"], s["d"], Ep, s["Ra"], s["A"], Es, Edb / Edm, nu, c["slim"])
+    cv = recalque.curva(v["Rs"], v["Rb"], v["l"], s["d"], Ep, s["Ra"], s["A"], Es, Edb / Edm, nu, c["slim"], g["eta_g"])
     cg = []
     for q in c["cargas"]:
         if q["tipo"] == "service":
@@ -106,6 +105,8 @@ def calcular(c):
     av = []
     if not a["cargas"]:
         av.append("Sem carga de serviço (Service): o recalque da estaca não foi verificado.")
+    if a["fora"]:
+        av.append("Recalque: " + ", ".join(a["fora"]) + " fora da faixa em que a leitura dos ábacos foi conferida com o GEO5 (l/d de 3 a 40, K de 100 a 10000, Eb/Ef até 20).")
     if not c["u_adm"]:
         av.append("Sem deslocamento horizontal admissível: o deslocamento é calculado, mas não é verificado.")
     if vertical.camada(c, c["geometria"]["hz"] + v["l"])["z_topo"] > c["geometria"]["hz"] + v["l"] - 1e-9:

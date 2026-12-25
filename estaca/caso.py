@@ -155,7 +155,10 @@ def normalizar(c):
     out["material"] = {"gamma": _num(mt, "gamma", "material", positivo=True, casas=2), "fck": _num(mt, "fck", "material", positivo=True, casas=1),
                        "Ecm": _num(mt, "Ecm", "material", positivo=True, opcional=True), "fyk": _num(mt, "fyk", "material", positivo=True, casas=1)}
     a = c.get("armadura") or {}
-    out["armadura"] = {"n": int(_num(a, "n", "armadura", minimo=4)), "fi": _num(a, "fi", "armadura", positivo=True, casas=1),
+    quad = t == "square"                                             # quadrada, como no GEO5: 4 barras de canto e n2 barras por lado
+    lado = int(_num(a, "n_lado", "armadura (barras por lado, n2)", minimo=0)) if quad else None
+    out["armadura"] = {"n": 4 + 4 * lado if quad else int(_num(a, "n", "armadura", minimo=4)), "n_lado": lado,
+                       "fi_canto": _num(a, "fi_canto", "armadura (barra de canto, d1)", positivo=True, casas=1) if quad else None, "fi": _num(a, "fi", "armadura", positivo=True, casas=1),
                        "cob": _num(a, "cob", "armadura", positivo=True, casas=1), "estribo_fi": _num(a, "estribo_fi", "armadura", positivo=True, opcional=True, casas=1),
                        "estribo_s": _num(a, "estribo_s", "armadura", positivo=True, opcional=True, casas=1)}
     out["armadura"]["taxa"] = a.get("taxa") or "beam"

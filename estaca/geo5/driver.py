@@ -279,6 +279,9 @@ class Geo5:
         """Manda a sequência de teclas do menu e espera abriu() ficar verdadeiro. Se o Windows não deu o foco ao
         GEO5 (o usuário estava digitando em outra janela), a tecla se perde: fecha o que abriu (Esc) e tenta de novo."""
         from pywinauto.keyboard import send_keys
+        if self._popup_aberto():                 # menu que ficou aberto de uma tentativa anterior engoliria as teclas
+            send_keys("{ESC}{ESC}")
+            time.sleep(0.5)
         for k in range(tentativas):
             try:
                 self._teclas(seq)

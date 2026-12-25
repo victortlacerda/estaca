@@ -41,7 +41,7 @@ def _morta():
 
 
 @contextmanager
-def usar(log=print, espera=1800):
+def usar(log=print, espera=5400):
     _pausa(log)
     t0, avisou = time.time(), False
     while True:

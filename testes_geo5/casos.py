@@ -17,7 +17,7 @@ cg = lambda n, t, N, Mx=0, My=0, Hx=0, Hy=0: dict(nome=n, tipo=t, N=N, Mx=Mx, My
 CASOS = {
  "quadrada": novo("Estaca pré-moldada quadrada", metodo="effective", modelo_kh="csn", na=3.0, Np=30, geometria=dict(secao="square", a=.4, l=14, h=.5, hz=1.0, tecnologia="cravada"),
     camadas=[camada("Aterro", 2.5, coesivo=True, beta_p=.25, Eoed=6, Es=9, drenado=True, phi=26), camada("Areia media", 6, coesivo=False, beta_p=.35, nh=7, Eoed=18, Es=22, drenado=True, phi=30), camada("Areia compacta", 0, coesivo=False, beta_p=.5, nh=11, Eoed=45, Es=55, drenado=True, phi=35)],
-    cargas=[cg("Projeto 1", "design", 420, My=20, Hx=25), cg("Projeto 2", "design", 300, Mx=15, Hy=30), cg("Servico", "service", 320, Hx=18)], armadura=dict(n=8, fi=16, cob=40)),
+    cargas=[cg("Projeto 1", "design", 420, My=20, Hx=25), cg("Projeto 2", "design", 300, Mx=15, Hy=30), cg("Servico", "service", 320, Hx=18)], armadura=dict(fi_canto=20, fi=16, n_lado=1, cob=40)),
  "tubo": novo("Estaca tubular cravada", modelo_kh="linear", na=2.0, peso_proprio=True, kdc=15, geometria=dict(secao="pipe", d=.6, t=.1, l=16, tecnologia="cravada", c_base=1.0),
     camadas=[camada("Areia fofa", 5, drenado=True, phi=27, Eoed=9, Es=12), camada("Areia media", 5, drenado=True, phi=31, k=90, Eoed=20, Es=26), camada("Areia compacta", 0, drenado=True, phi=35, k=150, Eoed=50, Es=60)],
     cargas=[cg("Projeto", "design", 900, My=60, Hx=60), cg("Servico", "service", 650, My=40, Hx=40)], armadura=dict(n=14, fi=16, cob=30, estribo_fi=8, estribo_s=150)),
@@ -27,7 +27,7 @@ CASOS = {
  "matlock": novo("Estaca com cabeça sem giro", modelo_kh="matlock", base_engastada=True, cabeca_sem_giro=True, geometria=dict(d=.8, l=10),
     camadas=[camada("Areia", 4, drenado=True, phi=30, nh=5), camada("Areia densa", 0, drenado=True, phi=34, nh=12, Eoed=35, Es=40)],
     cargas=[cg("Projeto", "design", 800, Hx=120), cg("Servico", "service", 600, Hx=80)], armadura=dict(n=14, fi=16, cob=60)),
- "tracao": novo("Estaca tracionada", cargas=[cg("Vento", "design", -300, My=40, Hx=30), cg("Servico", "service", 200, Hx=20)], geometria=dict(d=.6, l=12), armadura=dict(n=12, fi=16, cob=60))}
+ "tracao": novo("Estaca tracionada", na=4.0, cargas=[cg("Vento", "design", -300, My=40, Hx=30), cg("Servico", "service", 200, Hx=20)], geometria=dict(d=.6, l=12), armadura=dict(n=12, fi=16, cob=60))}
 if __name__ == "__main__":
     app, nomes = "--so-app" in sys.argv, [a for a in sys.argv[1:] if a[0] != "-"] or list(CASOS)
     for n in nomes:

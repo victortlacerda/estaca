@@ -62,8 +62,10 @@
     </div>
     <h2>Armadura da estaca <small>Horizontal cap., Reinforcement</small></h2>
     <div class="campos">
-      <label>Número de barras (No. of bars)<input data-a="n" type="number" step="1"></label>
-      <label>Diâmetro das barras (Profile, mm)<input data-a="fi" type="number" step="any"></label>
+      <label data-circ>Número de barras (No. of bars)<input data-a="n" type="number" step="1"></label>
+      <label data-quad>d<sub>1</sub>: diâmetro das barras de canto (Bar - edge, mm)<input data-a="fi_canto" type="number" step="any"></label>
+      <label data-quad>n<sub>2</sub>: barras em cada lado, sem os cantos (No. of side bars)<input data-a="n_lado" type="number" step="1"></label>
+      <label><span data-circ>Diâmetro das barras (Profile, mm)</span><span data-quad>d<sub>2</sub>: diâmetro das barras dos lados (Bar - side, mm)</span><input data-a="fi" type="number" step="any"></label>
       <label>Cobrimento até a barra longitudinal (Cover, mm)<input data-a="cob" type="number" step="any"></label>
       <label>Limites da taxa (Reinf. ratio)<select data-a="taxa"></select></label>
       <label>Diâmetro do estribo (mm)<input data-a="estribo_fi" type="number" step="any"><span class="dica">Vazio: sem contar com estribo no cortante.</span></label>
@@ -88,7 +90,7 @@
     <button id="mais-carga">+ carga</button>
     <p class="dica">N positivo comprime e negativo traciona. A carga de projeto (Design) verifica a capacidade vertical, a flexão e o cortante. A de serviço (Service) dá o recalque.</p>
     <p class="dica">Sinais do GEO5: com H<sub>x</sub> e M<sub>y</sub> positivos, o momento alivia a flexão causada pela força. Se o momento da sua estrutura soma com a força, digite M<sub>y</sub> negativo.</p>
-    <label class="linha"><input type="checkbox" data-c="peso_proprio"> Considerar o peso próprio da estaca (Consider the self weight of pile)</label>
+    <label class="linha"><input type="checkbox" data-c="peso_proprio"> Considerar o peso próprio da estaca (Consider the self weight of pile). Na tração, o peso próprio sempre alivia a carga, como no GEO5.</label>
   </div>
 
   <div class="aba" id="aba-criterios" hidden>

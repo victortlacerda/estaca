@@ -70,11 +70,11 @@ def dados(d, c, r, figs):
     d.tab(["Carga", "Tipo", "N (kN)", "Mx (kN·m)", "My (kN·m)", "Hx (kN)", "Hy (kN)"],
           [[q["nome"], "projeto (Design)" if q["tipo"] == "design" else "serviço (Service)"] + [br(q[k]) for k in ("N", "Mx", "My", "Hx", "Hy")] for q in c["cargas"]],
           "N positivo comprime. Na convenção do GEO5, com Hx e My positivos, o momento alivia a flexão causada pela força.", "Cargas (quadro Load)")
-    d.p(f"Peso próprio da estaca, descontado o empuxo da água: Wp = {br(r['Wp'])} kN, " + ("somado à carga vertical." if c["peso_proprio"] else "não somado à carga vertical (opção Consider the self weight of pile desligada)."))
+    d.p(f"Peso próprio da estaca, descontado o empuxo da água: Wp = {br(r['Wp'])} kN, " + ("somado à carga vertical." if c["peso_proprio"] else "não somado à carga de compressão (opção Consider the self weight of pile desligada); na tração ele alivia a carga, como no GEO5."))
     d.h(2, "Materiais e armadura")
     d.lista([f"Concreto: fck = {br(mt['fck'], 0)} MPa, Ecm = {br(r['Ep'], 0)} MPa{'' if mt['Ecm'] else ' (NBR 6118, tabela 8.1, como no catálogo do GEO5)'}, γ = {br(mt['gamma'])} kN/m³, γc = {br(c['gama_c'])}.",
              f"Aço: fyk = {br(mt['fyk'], 0)} MPa, γs = {br(c['gama_sa'])}.",
-             f"Armadura longitudinal: {a['n']} barras de {br(a['fi'], 1)} mm, cobrimento de {br(a['cob'], 0)} mm até a barra.",
+             f"Armadura longitudinal: {concreto.texto_barras(a, br)}, cobrimento de {br(a['cob'], 0)} mm até a barra.",
              f"Estribos: {br(a['estribo_fi'], 1)} mm a cada {br(a['estribo_s'], 0)} mm, dois ramos." if a["estribo_fi"] and a["estribo_s"] else "Estribos não considerados no cortante."])
 
 
@@ -133,15 +133,17 @@ def cap_recalque(d, c, r, figs):
     a, s, l = r["recalque"], r["secao"], r["vertical"]["l"]
     d.h(1, "Recalque")
     d.p("Curva carga-recalque linear de Poulos e Davis (1980). Até a carga Rsy, em que o atrito do fuste se esgota, fuste e ponta trabalham juntos; "
-        "depois dela, só a ponta recebe carga. Os fatores saem dos ábacos do livro, reproduzidos na ajuda do GEO5.")
+        "depois dela, só a ponta recebe carga. Os fatores saem dos ábacos do livro, com a leitura que o GEO5 faz deles, medida no próprio programa.")
     d.eq(rf"K=\frac{{E_p\,R_a}}{{E_s}}=\frac{{{tx(r['Ep'], 0)}\cdot{tx(s['Ra'], 3)}}}{{{tx(a['Es'])}}}={tx(a['K'], 0)}\qquad \frac{{l}}{{d}}={tx(l / s['d'])}\qquad \frac{{E_b}}{{E_f}}={tx(a['razao'])}\qquad \nu_s={tx(a['nu'])}")
     d.p("Es e νs são médias ponderadas pela espessura das camadas ao longo do fuste. Eb/Ef é a razão entre o módulo de deformação Edef da camada da ponta e a média do fuste, com Edef = Eoed·(1 − 2ν²/(1 − ν)).")
     d.eq(rf"\beta=\beta_0\,C_k\,C_b\,C_v={tx(a['beta0'], 3)}\cdot{tx(a['Ck'], 3)}\cdot{tx(a['Cb'], 3)}\cdot{tx(a['Cv'], 3)}={tx(a['beta'], 4)}")
     d.eq(rf"I=I_0\,R_k\,R_h\,R_v={tx(a['I0'], 4)}\cdot{tx(a['Rk'], 3)}\cdot 1{{,}}00\cdot{tx(a['Rv'], 3)}={tx(a['I'], 4)}")
     d.p("Rh = 1,00: não se considera camada incompressível abaixo da ponta.")
-    d.eq(rf"R_{{sy}}=\frac{{R_s}}{{1-\beta}}=\frac{{{tx(r['vertical']['Rs'])}}}{{1-{tx(a['beta'], 4)}}}={tx(a['Rsy'])}\ kN\qquad s_y=\frac{{I\,R_{{sy}}}}{{d\,E_s}}={tx(a['sy'], 1)}\ mm")
-    if a["Pu"] > a["Rsy"]:
-        d.p(f"A partir daí a curva é a reta até a resistência última Ru = Rs + Rb = {br(a['Pu'])} kN. O recalque nessa carga soma o da ponta e o encurtamento da estaca com a carga que passa de Rsy, regra tirada dos relatórios do GEO5:")
+    d.eq(rf"R_{{sy}}=\frac{{R_s}}{{1-\beta}}=\frac{{{tx(r['vertical']['Rs'])}}}{{1-{tx(a['beta'], 4)}}}={tx(a['Rsy0'])}\ kN\qquad s_y=\frac{{I\,R_{{sy}}}}{{d\,E_s}}={tx(a['sy0'], 1)}\ mm")
+    if a["Pu"] <= a["Rsy"] + 1e-9:
+        d.p(f"A resistência última Ru = {br(a['Pu'])} kN é alcançada antes de Rsy; a curva termina nela, com recalque de {br(a['sy'], 1)} mm.")
+    else:
+        d.p(f"A partir daí a curva é a reta até a resistência última Ru = " + ("Rs + Rb" if c["geometria"]["eta_g"] == 1 else "ηg·(Rs + Rb)") + f" = {br(a['Pu'])} kN. O recalque nessa carga soma o da ponta e o encurtamento da estaca com a carga que passa de Rsy, regra tirada dos relatórios do GEO5:")
         d.eq(rf"s_u=s_y+\frac{{I\,R_b}}{{\beta\,d\,E_s}}+\frac{{(R_u-R_{{sy}})\,l}}{{A\,E_p}}={tx(a['su'], 1)}\ mm")
     d.p(f"Para o recalque máximo de {br(a['slim'], 1)} mm, a carga na cabeça é de {br(a['R_slim'])} kN.")
     d.img(figs.get("recalque"), "Curva carga-recalque")

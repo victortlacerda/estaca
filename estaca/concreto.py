@@ -40,29 +40,31 @@ def _fibras(sec, n=240):
 
 
 def posicoes(sec, arm):
-    """Posições (x, y) das barras (m), a partir do centro da seção."""
-    fi, cob, n = arm["fi"] / 1000, arm["cob"] / 1000, int(arm["n"])
+    """Posições (x, y) e diâmetro das barras (m), a partir do centro da seção."""
+    fi, cob = arm["fi"] / 1000, arm["cob"] / 1000
     if sec["tipo"] == "circular":
+        n = int(arm["n"])
         r, t = sec["d"] / 2 - cob - fi / 2, 2 * math.pi * np.arange(n) / n
-        return np.c_[r * np.sin(t), r * np.cos(t)]
-    hx, hy = sec["largura"] / 2 - cob - fi / 2, sec["altura"] / 2 - cob - fi / 2
-    P, out = 4 * (hx + hy), []                       # barras igualmente espaçadas no perímetro
-    for s in np.arange(n) * P / n:
-        if s <= 2 * hx:
-            out.append((-hx + s, hy))
-        elif s <= 2 * hx + 2 * hy:
-            out.append((hx, hy - (s - 2 * hx)))
-        elif s <= 4 * hx + 2 * hy:
-            out.append((hx - (s - 2 * hx - 2 * hy), -hy))
-        else:
-            out.append((-hx, -hy + s - 4 * hx - 2 * hy))
+        return np.c_[r * np.sin(t), r * np.cos(t), np.full(n, fi)]
+    B, H, fc, m = sec["largura"] / 2, sec["altura"] / 2, arm["fi_canto"] / 1000, int(arm["n_lado"])
+    cx, cy, lx, ly = B - cob - fc / 2, H - cob - fc / 2, B - cob - fi / 2, H - cob - fi / 2
+    out = [(sx * cx, sy * cy, fc) for sx in (-1, 1) for sy in (-1, 1)]                 # cantos (d1)
+    for k in range(1, m + 1):                                                         # lados (d2), igualmente espaçadas entre os cantos
+        p = 2 * k / (m + 1) - 1
+        out += [(p * cx, ly, fi), (p * cx, -ly, fi), (lx, p * cy, fi), (-lx, p * cy, fi)]
     return np.array(out)
 
 
 def barras(sec, arm):
     """Altura y (m) e área (m²) de cada barra."""
-    y = posicoes(sec, arm)[:, 1]
-    return y, np.full(len(y), math.pi * (arm["fi"] / 1000) ** 2 / 4)
+    p = posicoes(sec, arm)
+    return p[:, 1], math.pi * p[:, 2] ** 2 / 4
+
+
+def texto_barras(arm, br):
+    if arm.get("fi_canto") is None:
+        return f"{arm['n']} ϕ {br(arm['fi'], 1)} mm"
+    return f"4 ϕ {br(arm['fi_canto'], 1)} mm nos cantos" + (f" e {arm['n_lado']} ϕ {br(arm['fi'], 1)} mm por lado" if arm["n_lado"] else "")
 
 
 def bloco(fck, circular):

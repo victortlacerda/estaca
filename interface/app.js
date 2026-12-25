@@ -86,6 +86,7 @@ function condicoes() {
   $$("[data-ve]").forEach((l) => { l.hidden = l.dataset.ve !== caso.verificacao; });
   $$("[data-me]").forEach((l) => { l.hidden = l.dataset.me !== caso.metodo; });
   $("campo-c").hidden = caso.geometria.secao !== "pipe";
+  const quad = caso.geometria.secao === "square"; $$("[data-quad]").forEach((l) => { l.hidden = !quad; }); $$("[data-circ]").forEach((l) => { l.hidden = quad; });
   $("dica-metodo").textContent = DICA[caso.metodo];
 }
 function preencher(at, o) { $$(`[data-${at}]`).forEach((i) => { if (i.type === "checkbox") i.checked = !!o[i.dataset[at]]; else i.value = o[i.dataset[at]] ?? ""; }); }
@@ -110,6 +111,9 @@ document.addEventListener("input", (e) => {
 function completarSecao() {                                       // troca de seção: aproveita a medida que já existe
   const g = caso.geometria, x = g.d ?? g.a;
   for (const k of cat.secoes[g.secao].campos) if (g[k] == null) g[k] = k === "t" ? +(0.15 * x).toFixed(2) : x;
+  const a = caso.armadura;
+  if (g.secao === "square") { a.fi_canto ??= a.fi; a.n_lado ??= Math.max(0, Math.round((a.n - 4) / 4)); } else a.n ??= 4 + 4 * a.n_lado;
+  preencher("a", a);
 }
 
 // ---------------------------------------------------------------- desenho e cálculo ao vivo

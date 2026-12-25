@@ -179,19 +179,15 @@ def armacao(c, r, arq):
         ax.add_patch(plt.Circle((0, 0), H / 2, facecolor="#dcdee2", edgecolor="black"))
         if s["di"]:
             ax.add_patch(plt.Circle((0, 0), s["di"] / 2, facecolor="white", edgecolor="black"))
-        rb = H / 2 - a["cob"] / 1000 - a["fi"] / 2000
-        t = 2 * math.pi * np.arange(a["n"]) / a["n"]
-        xy = np.c_[rb * np.sin(t), rb * np.cos(t)]
     else:
         ax.add_patch(plt.Rectangle((-B / 2, -H / 2), B, H, facecolor="#dcdee2", edgecolor="black"))
-        xy = concreto.posicoes(s, a)
-    for x, y in xy:
-        ax.add_patch(plt.Circle((x, y), max(a["fi"] / 2000, .008 * H), color=CARGA))
+    for x, y, fi in concreto.posicoes(s, a):
+        ax.add_patch(plt.Circle((x, y), max(fi / 2, .008 * H), color=CARGA))
     ax.set_xlim(-.56 * max(B, H), .56 * max(B, H))
     ax.set_ylim(-.56 * max(B, H), .56 * max(B, H))
     ax.set_aspect("equal")
     ax.axis("off")
-    ax.set_title(f"{a['n']} ϕ {br(a['fi'], 1)} mm, cobrimento {br(a['cob'], 0)} mm", fontsize=9)
+    ax.set_title(f"{concreto.texto_barras(a, br)}, cobrimento {br(a['cob'], 0)} mm", fontsize=9)
     ax = axs[1]
     d = np.array(r["horizontal"]["diagrama"])
     ax.plot(d[:, 1], d[:, 0], color=AZUL, lw=1.6)

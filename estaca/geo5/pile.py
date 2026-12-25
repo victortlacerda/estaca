@@ -368,27 +368,38 @@ def recalque(t, c):
     t.digitar(t.campos()[0], c["slim"], 1)
 
 
+def cargas_geo5(c):
+    """O GEO5 só aceita a cabeça sem giro com deslocamento imposto (Displacement load), sem força. Com força, o app manda junto o
+    momento de engastamento que ele mesmo calculou: no GEO5 a cabeça tem de sair com giro zero, e é isso que se confere."""
+    if not c["cabeca_sem_giro"]:
+        return c["cargas"]
+    from .. import calculo
+    r = {q["carga"]: q for q in calculo.calcular(c)["horizontal"]["cargas"]}
+    return [{**q, "My": round(-r[q["nome"]]["x"]["M"][0], 2) + 0.0, "Mx": round(r[q["nome"]]["y"]["M"][0], 2) + 0.0} for q in c["cargas"]]
+
+
 def horizontal(t, c):
-    a = c["armadura"]
+    a, quad = c["armadura"], c["geometria"]["secao"] == "square"
     t.quadro("Horizontal cap.")
     if c["base_engastada"]:
         t.marcar("Fixed at pile base", True)
-    if c["cabeca_sem_giro"]:                    # o GEO5 só libera a condição da cabeça com uma carga escolhida
-        t.lista(t.listas()[0], 2 + next(i for i, q in enumerate(c["cargas"]) if q["tipo"] == "design"))
-        antes = {x.handle for x in t.campos()}
-        t.marcar("Rotation", True)
-        t.digitar([x for x in t.campos() if x.handle not in antes][0], 0.0)
+    if c["geometria"]["secao"] == "pipe":           # o GEO5 não verifica a armadura do tubo
+        return
     if a["estribo_fi"] and a["estribo_s"]:
         t.marcar("Shear reinforcement", True)
     t.lista(t.listas()[-1], TAXA[a["taxa"]])
-    esq = min(x.rectangle().left for x in t.campos() if x.rectangle().left > 300)
-    col = [x for x in t.campos() if abs(x.rectangle().left - esq) < 4]
-    for campo, (v, casas) in zip(col, ((a["n"], 2), (a["cob"], 1), (a["fi"], 1))):
-        t.digitar(campo, v, casas)
+    x0 = min(x.rectangle().left for x in t.ctrl("TEnvCheckBox") if "Pile reinforcement" in _txt(x))
+    dirr = min(x.rectangle().left for x in t.ctrl("TEnvCheckBox") if "Shear reinforcement" in _txt(x))
+    campos = [x for x in t.campos() if x.rectangle().left > x0]
+    esq = sorted((x for x in campos if x.rectangle().left < dirr), key=lambda x: x.rectangle().top)
+    v = ((a["cob"], 1), (a["fi_canto"], 1), (a["fi"], 1), (a["n_lado"], 2)) if quad else ((a["n"], 2), (a["cob"], 1), (a["fi"], 1))
+    if quad:                                        # n2 primeiro: com as barras padrão, o cobrimento novo pode ser recusado
+        esq, v = esq[3::-1], v[::-1]
+    for campo, (x, casas) in zip(esq, v):
+        t.digitar(campo, x, casas)
     if a["estribo_fi"] and a["estribo_s"]:
-        dirr = [x for x in t.campos() if x.rectangle().left > esq + 50]
-        for campo, v in zip(dirr, (a["estribo_fi"], a["estribo_s"])):
-            t.digitar(campo, v, 1)
+        for campo, x in zip(sorted((x for x in campos if x.rectangle().left >= dirr), key=lambda x: x.rectangle().top), (a["estribo_fi"], a["estribo_s"])):
+            t.digitar(campo, x, 1)
 
 
 def preencher(g, c, log=lambda *_: None):
@@ -418,8 +429,12 @@ def rodar(c, destino, pasta_exe=None, log=print):
     """c: caso normalizado. Devolve os resultados lidos do relatório."""
     destino = Path(destino)
     destino.mkdir(parents=True, exist_ok=True)
+    c = {**c, "cargas": cargas_geo5(c)}
     if c["geometria"]["secao"] not in SECAO:
         raise G.ErroGeo5("Esta seção de estaca ainda não é levada ao GEO5 pelo app")
+    b = c["geometria"].get("d") or c["geometria"].get("a")
+    if not 0.15 <= b <= 6:
+        raise G.ErroGeo5("O GEO5 só aceita estaca com diâmetro ou lado de 0,15 m a 6,00 m")
     xml = perfil(c, destino / "perfil_entrada.xml")
     pasta = {"pasta": pasta_exe} if pasta_exe else {}
     with trava.usar(log):
@@ -499,7 +514,7 @@ def _tabela(txt, inicio):
     return out
 
 
-def ler(txt):
+def ler(txt, completo=True):
     r = {"solos": {}, "cargas": [], "txt": txt}
     for tab in _tabela(txt, "No.\tName\tPattern\tγ\tν"):
         r["solos"][tab[1]] = {"gamma": _f(tab[3]), "nu": _f(tab[4])}
@@ -512,8 +527,12 @@ def ler(txt):
             r["cargas"].append({"nome": m.group(1).strip(), "tipo": m.group(2).lower(), **dict(zip(("N", "Mx", "My", "Hx", "Hy"), map(_f, m.group(3).split("\t"))))})
     r.update(A=_v(r"Area\tA", txt), I=_v(r"Moment of inertia\tI", txt), l=_v(r"Length\tl", txt), h=_v(r"Off ground height\th", txt),
              hz=_v(r"Depth of finished grade\thz", txt), Ecm=_v(r"Elasticity modulus\tEcm", txt), fck=_v(r"Cylinder compressive strength\tfck", txt),
-             Rs=_v(r"Pile skin bearing capacity\tRs", txt), Rb=_v(r"Pile base bearing capacity\tRb", txt), Rc=_v(r"Pile bearing capacity\tRc", txt),
-             Vd=_v(r"(?:Ultimate vertical force|Maximum vertical force)[^\n=]*", txt), Nq=_v(r"\tNq", txt), Nc=_v(r"\tNc", txt), FS=_v(r"\nSafety factor", txt))
+             Rs=_v(r"(?:Pile skin bearing capacity\tRs|Pile tensile resistance\tRsdt)", txt), Rb=_v(r"Pile base bearing capacity\tRb", txt), Rc=_v(r"Pile bearing capacity\tRc", txt),
+             Vd=_v(r"(?:Ultimate vertical force|Maximum vertical force)[^\n=]*", txt), Nq=_v(r"\tNq", txt), Nc=_v(r"\tNc", txt), FS=None)
+    for k, tit in (("comp", "Verification of compressive pile"), ("trac", "Verification of tensile pile")):
+        i = txt.find(tit)
+        bl = txt[i:].split("Pile compressive resistance is" if k == "comp" else "Pile tensile resistance is")[0] if i >= 0 else ""
+        r["ver_" + k] = {"R": _v(r"\t(?:Rc|Rsdt|Rcd|Rtd)", bl), "V": _v(r"\tVd", bl), "wp": _v(r"\twp", bl), "FS": _v(r"\nSafety factor", bl)} if bl else None
     p = txt.find("Analysis of load settlement curve - partial results")
     q = txt[p:] if p >= 0 else ""
     r["poulos"] = {k: _v(r"\t" + k, q) for k in ("Ck", "Cv", "Cb", "β0", "β", "I0", "Rk", "Rh", "Rb", "Rv")} if q else {}
@@ -534,7 +553,8 @@ def ler(txt):
              NRd=_v(r"NRd", txt), MRd=_v(r"MRd", txt), VRd=_v(r"VRd", txt))
     m = re.search(r"Reinforcement ratio\s+ρ = ([\d.,]+) % [><=]+ ([\d.,]+) %", txt)
     r["rho"], r["rho_min"] = (_f(m.group(1)), _f(m.group(2))) if m else (None, None)
-    if r["Rs"] is None or r["Ryu"] is None or not r["curva"]:
+    r["giro0"] = linhas[0][3] if linhas else None
+    if completo and (r["Rs"] is None or r["Ryu"] is None or not r["curva"]):
         raise G.ErroGeo5("O relatório do Pile veio incompleto (faltam as análises vertical, de recalque ou horizontal)")
     return r
 
