@@ -50,6 +50,19 @@ ou se não der para saber, ele para sem enviar a senha e sem fechar nada. O PLAX
 o servidor de scripts do 3D em outra, como 10010, e informe esse número na aba PLAXIS 3D. Se o PLAXIS 3D já tiver um projeto aberto, ele
 é fechado, depois da confirmação na interface.
 
+## Leitura incompleta
+
+Numa rodada real das sapatas, o Output do PLAXIS parou de responder durante a leitura e o programa terminou com "OK". Aqui havia o mesmo
+defeito. Agora:
+
+- se o Output cair, o programa abre de novo uma vez e relê a etapa; se cair outra vez, para na hora;
+- faltando curva ou força normal, mesmo que em uma só estaca, o resultado sai como **INCOMPLETO**, com o que faltou, e a saída do
+  programa é 1. Os números que aparecem são parciais e não servem para uso;
+- para ler de novo sem recalcular: `python programa_plaxis3d.py --resultados --abrir --pasta <pasta do caso>`;
+- resultados antigos com a curva cortada também aparecem como incompletos na tela.
+
+Isso foi testado **só com PLAXIS simulado**. As duas rodadas reais acima foram lidas inteiras: curvas até 100 % e força normal em todas as estacas.
+
 ## O que já foi feito
 
 | Parte | Situação |

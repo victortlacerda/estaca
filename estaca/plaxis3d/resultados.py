@@ -21,7 +21,7 @@ RAIZ = Path(__file__).resolve().parents[2]
 
 
 def ler(g_i, senha, info, pasta):
-    """Lê o Output do caso aberto no Input e grava os arquivos em `pasta`."""
+    """Lê o Output do caso aberto no Input e grava os arquivos em `pasta`. Confira ex.faltas: se houver, é incompleto."""
     ex = Extrator(g_i, senha, info)
     arqs = ex.extrair(pasta)
     for k, v in arqs.items():
@@ -31,6 +31,10 @@ def ler(g_i, senha, info, pasta):
         print(f"{len(ruins)} leitura(s) falharam (veja extracao_log.json):")
         for x in ruins[:10]:
             print("  - " + x[:200])
+    falta = ex.aviso_incompleto()
+    if falta:
+        print(f"\nINCOMPLETO: {falta}.")
+        print(f"Para ler de novo sem recalcular: python programa_plaxis3d.py --resultados --abrir --pasta \"{pasta}\"")
     return ex
 
 
@@ -63,6 +67,9 @@ def main(argv=None, s_i=None, g_i=None):
         return 3
     if a.abrir:
         api.tentar([], "abrir projeto", lambda: s_i.open(info["projeto"]))
-    ler(g_i, senha, info, pasta)
-    return 0
+    try:
+        return 1 if ler(g_i, senha, info, pasta).faltas else 0
+    except Exception as e:  # noqa: BLE001
+        print(f"\nINCOMPLETO: a leitura dos resultados falhou: {e}")
+        return 1
 

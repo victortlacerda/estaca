@@ -20,7 +20,7 @@ import math
 import os
 import re
 
-from .api import ErroPlaxis, conectar, opcional, tentar, valor
+from .api import ErroPlaxis, caiu, conectar, opcional, tentar, valor
 
 DEC = ","
 
@@ -43,7 +43,9 @@ def mstage(passo):
     for nome in ("SumMstage", "SumMStage", "Mstage"):
         try:
             return float(valor(getattr(passo.Reached, nome)))
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            if caiu(e):
+                raise
             continue
     raise ErroPlaxis("SumMstage não encontrado no passo")
 
@@ -54,7 +56,9 @@ def achar_fase(log, fases, nome):
     for f in fases:
         try:
             lidas.append(str(valor(f.Identification)))
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            if caiu(e):
+                raise
             continue
         if re.sub(r"\s*\[[^\[\]]*\]\s*$", "", lidas[-1]) == nome:
             return f
@@ -67,6 +71,7 @@ class Extrator:
         self.g_i, self.senha, self.info, self.host = g_i, senha, info, host
         self.log = log if log is not None else []
         self.eco = eco
+        self.output_ok, self.religou, self.faltas = True, False, []
 
     def abrir_output(self):
         g_i = self.g_i
@@ -133,11 +138,69 @@ class Extrator:
         return por
 
     # ------------------------------------------------------------------ tudo
+    def _abrir(self):
+        """Abre o Output; se a conexão cair ao abrir, tenta mais uma vez."""
+        try:
+            self.abrir_output()
+        except Exception as e:  # noqa: BLE001
+            if self.religou or not caiu(e):
+                raise
+            self.religou = True
+            self.abrir_output()
+
+    def _ler_etapa(self, nome, ler):
+        """Uma etapa da leitura. Se o Output cair, abre de novo uma vez só; se cair outra vez, desiste das que faltam."""
+        while self.output_ok:
+            try:
+                return ler()
+            except Exception as e:  # noqa: BLE001
+                if not caiu(e):
+                    raise
+                if self.religou:
+                    self.output_ok = False
+                    break
+                self.religou = True
+                self.eco(f"    o Output parou de responder ao ler {nome}; abrindo de novo")
+                try:
+                    self.abrir_output()
+                except Exception as e2:  # noqa: BLE001
+                    self.log.append(f"[conexão] não consegui reabrir o Output: {type(e2).__name__}: {e2}"[:600])
+                    self.output_ok = False
+        return None
+
+    def _faltas(self, curva, por):
+        """O que devia ter vindo do Output e não veio: qualquer item torna o resultado incompleto."""
+        out, fases = [], self.info.get("fases_calc")
+        alvos = [p["alvo"] for p in self.info["nomes"].get("curva") or []]
+        ult = {n: max([r["SumMstage"] for r in curva if r["ponto"] == n], default=0.0) for n in alvos}
+        if not any(ult.values()):
+            out.append("a curva carga × recalque")
+        else:
+            # fase concluída vai até 100 %; se o cálculo parou, ou não se sabe, vale o ponto que chegou mais longe
+            topo = 1.0 if fases and all(f["ok"] for f in fases) else max(ult.values())
+            curtas = [f"{n} (até {100 * v:.0f} % da carga)" for n, v in ult.items() if v < topo - 1e-3]
+            if curtas:
+                out.append("a curva inteira de " + ", ".join(curtas[:6]))
+        sem = [e["nome"] for e in self.info["estacas"] if not por.get(e["nome"])]
+        if sem:
+            out.append("a força normal " + ("nas estacas" if len(sem) == len(self.info["estacas"]) else "em " + ", ".join(sem[:6])))
+        return out
+
+    def aviso_incompleto(self):
+        """Texto do que faltou na leitura, ou None se veio tudo."""
+        if not self.faltas:
+            return None
+        return ("o PLAXIS calculou, mas a leitura não trouxe " + "; ".join(self.faltas)
+                + ("" if self.output_ok else ". O Output parou de responder")
+                + ". O projeto calculado está salvo; os números que aparecem são parciais")
+
     def extrair(self, pasta):
-        self.abrir_output()
-        curva = opcional(self.log, "curva", self.curva) or []
-        por = opcional(self.log, "forças nas estacas", self.forcas) or {}
-        self.dados = {"curva": curva, "N": por, "resumo": resumo_estacas(self.info, por)}
+        self.output_ok, self.religou = True, False
+        self._abrir()
+        curva = self._ler_etapa("a curva", lambda: opcional(self.log, "curva", self.curva)) or []
+        por = self._ler_etapa("a força normal", lambda: opcional(self.log, "forças nas estacas", self.forcas)) or {}
+        self.faltas = self._faltas(curva, por)
+        self.dados = {"incompleto": bool(self.faltas), "faltas": self.faltas, "curva": curva, "N": por, "resumo": resumo_estacas(self.info, por)}
         os.makedirs(pasta, exist_ok=True)
         arqs = gravar(pasta, self.info, curva, por)
         with open(os.path.join(pasta, "extracao_log.json"), "w", encoding="utf-8") as fh:

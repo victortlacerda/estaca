@@ -86,7 +86,8 @@ def main(argv=None, s_i=None, g_i=None):
         return 3
     from .modelo import rodar
     info = rodar(s_i, g_i, caso, der, pasta, senha=senha, calcular=not a.so_montar)
-    print("\n" + ("OK" if info["ok"] else "FALHOU") + f": {info.get('erro', '')}")
+    if not info["ok"]:
+        print(f"\nFALHOU: {info.get('erro', '')}")
     for x in info.get("avisos") or []:
         print("(aviso) " + x)
     print(f"Projeto: {info['projeto']}")
@@ -101,10 +102,13 @@ def main(argv=None, s_i=None, g_i=None):
         print("\nLendo os resultados no Output...")
         from .resultados import ler
         try:
-            ler(g_i, senha, info, pasta)
+            if ler(g_i, senha, info, pasta).faltas:
+                return 1
         except Exception as e:  # noqa: BLE001
-            print(f"Calculou, mas a leitura dos resultados falhou: {e}")
+            print(f"\nINCOMPLETO: o PLAXIS calculou, mas a leitura dos resultados falhou: {e}")
             print(f"Para tentar de novo: python programa_plaxis3d.py --resultados --abrir --pasta \"{pasta}\"")
             return 1
+    if info["ok"]:
+        print("\nOK")
     return 0 if info["ok"] else 1
 

@@ -20,7 +20,7 @@ import json
 import os
 import time
 
-from .api import ErroPlaxis, achar, ativar, conectar, definir, lista, nome_de, opcional, tentar, valor
+from .api import ConexaoPerdida, ErroPlaxis, achar, ativar, conectar, definir, lista, nome_de, opcional, tentar, valor
 from .contrato_locacao import DRENAGENS, MODELOS_SOLO
 
 # campo do contrato -> atributo do material no Input (o 1º é o confirmado no PLAXIS 3D 2024.2, ver soiltest/docs)
@@ -242,8 +242,11 @@ class EstacasPlaxis3D:
                     g_o.addcurvepoint("node", x, y, z)
                 g_o.update()
                 return True
-            if opcional(log, "pontos de curva", _curva):
-                self.nomes["curva"] = [{"alvo": a, "x": x, "y": y, "z": z} for x, y, z, a in pontos]
+            try:
+                if opcional(log, "pontos de curva", _curva):
+                    self.nomes["curva"] = [{"alvo": a, "x": x, "y": y, "z": z} for x, y, z, a in pontos]
+            except ConexaoPerdida:              # quem caiu foi a janela de pontos; se for o Input, a próxima etapa acusa
+                self.avisos.append("a janela de pontos de curva do PLAXIS fechou: a curva carga × recalque não vai sair.")
 
         self.etapa("Fases: Initial (K0) -> Estacas -> Carga")
         g.gotostages()
@@ -327,6 +330,6 @@ def rodar(s_i, g_i, caso, der, pasta, senha=None, calcular=True, eco=print):
     with open(os.path.join(pasta, "modelo_info.json"), "w", encoding="utf-8") as fh:
         json.dump(info, fh, ensure_ascii=False, indent=1, default=str)
     with open(os.path.join(pasta, "ultimo_modelo_estacas.json"), "w", encoding="utf-8") as fh:
-        json.dump({k: info[k] for k in ("id", "projeto", "nomes", "cargas", "estacas")}, fh, ensure_ascii=False,
+        json.dump({k: info[k] for k in ("id", "projeto", "nomes", "cargas", "estacas", "fases_calc") if k in info}, fh, ensure_ascii=False,
                   indent=1, default=str)
     return info

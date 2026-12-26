@@ -148,12 +148,13 @@ class Trabalho:
                     arqs = ex.extrair(str(pasta))
                     res.update(ex.dados)
                     res["arquivos"] = [os.path.basename(a) for a in arqs.values()]
-                    if not any(ex.dados["N"].values()):
-                        res["avisos"].append("a força normal nas estacas não veio do Output; veja extracao_log.json.")
-                    if not ex.dados["curva"]:
-                        res["avisos"].append("a curva carga × recalque não veio do Output; veja extracao_log.json.")
+                    falta = ex.aviso_incompleto()
+                    if falta:
+                        falta += ". Rode de novo; detalhes em extracao_log.json"
                 except Exception as e:  # noqa: BLE001
-                    res["avisos"].append(f"calculou, mas a leitura dos resultados falhou: {e}")
+                    res["incompleto"], falta = True, f"o PLAXIS calculou, mas a leitura dos resultados falhou: {e}"
+                if falta:
+                    res["ok"], res["erro"] = False, "; ".join(x for x in (res["erro"], falta) if x)
         except Exception as e:  # noqa: BLE001
             res["ok"], res["erro"] = False, str(e) or type(e).__name__
             if not isinstance(e, api.ErroPlaxis):

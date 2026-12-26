@@ -111,6 +111,8 @@ with tempfile.TemporaryDirectory() as t:
         checar(P.main([op, semsolo, "--pasta", t, "--so-conferir"]) == 0, f"{op} sem solo: só conferir funciona")
     salvo = os.path.join(t, "Planta_de_teste_estacas", "caso.json")
     checar(P.main(["--caso", salvo, "--senha", "x", "--pasta", t, "--sim"]) == 2, "caso salvo sem solo também é recusado")
+    F.GEOM.clear()              # as forças falsas saem das estacas deste modelo
+    F.SAIDA = None
     checar(P.main(["--locacao", semsolo, "--caso", arq, "--senha", "x", "--pasta", t, "--sim"]) == 0,
            "sem solo no JSON, mas com --caso: usa o solo do caso")
 import builtins  # noqa: E402
