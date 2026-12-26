@@ -1,0 +1,95 @@
+{
+  "id": "solo_mc_nao_drenado",
+  "titulo": "SOLO FICTICIO, só teste: camada do meio em Mohr-Coulomb não drenado A",
+  "empresa": "",
+  "nivel_agua": -2.0,
+  "dominio": null,
+  "camadas": [
+    {
+      "nome": "FICTICIO Aterro MC",
+      "espessura": 2.0,
+      "gamma_unsat": 17.0,
+      "gamma_sat": 18.0,
+      "modelo": "MC",
+      "drenagem": "D",
+      "E": 15000.0,
+      "nu": 0.3,
+      "c": 5.0,
+      "phi": 28.0,
+      "psi": 0.0,
+      "qs": 20.0,
+      "qb": 0.0
+    },
+    {
+      "gamma_unsat": 16.0,
+      "gamma_sat": 17.0,
+      "qs": 25.0,
+      "qb": 0.0,
+      "nome": "FICTICIO Camada MC",
+      "espessura": 10.0,
+      "modelo": "MC",
+      "drenagem": "UA",
+      "E": 8000.0,
+      "nu": 0.3,
+      "c": 5.0,
+      "phi": 26.0,
+      "psi": 0.0
+    },
+    {
+      "nome": "FICTICIO Areia MC",
+      "espessura": 20.0,
+      "gamma_unsat": 18.0,
+      "gamma_sat": 20.0,
+      "modelo": "MC",
+      "drenagem": "D",
+      "E": 60000.0,
+      "nu": 0.3,
+      "c": 1.0,
+      "phi": 33.0,
+      "psi": 3.0,
+      "qs": 80.0,
+      "qb": 3000.0
+    }
+  ],
+  "estaca": {
+    "fck": 25.0,
+    "E": null,
+    "gamma_concreto": 25.0,
+    "gamma": null,
+    "resistencia": "camadas",
+    "TSkinStartMax": null,
+    "TSkinEndMax": null,
+    "FMax": null
+  },
+  "estacas": [
+    {
+      "nome": "E1",
+      "x": 0.0,
+      "y": 0.0,
+      "z_topo": 0.0,
+      "comprimento": 15.0,
+      "D": 0.5,
+      "carga_kN": 700.0,
+      "grupo": ""
+    }
+  ],
+  "blocos": {
+    "criar": true,
+    "espessura": 1.0,
+    "folga": 0.15,
+    "E": null,
+    "gamma": 25.0,
+    "nu": 0.2,
+    "carga": "distribuida"
+  },
+  "carga": {
+    "fator": 1.0,
+    "passos": 20,
+    "carga_padrao_kN": 500.0
+  },
+  "malha": {
+    "nome": "medium"
+  },
+  "folga_lateral": null,
+  "abaixo_da_ponta": null
+}

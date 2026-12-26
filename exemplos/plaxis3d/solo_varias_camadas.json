@@ -1,0 +1,151 @@
+{
+  "id": "solo_varias_camadas",
+  "titulo": "SOLO FICTICIO, só teste: seis camadas, cinco modelos, drenado e não drenado",
+  "empresa": "",
+  "nivel_agua": -2.0,
+  "dominio": null,
+  "camadas": [
+    {
+      "nome": "FICTICIO Aterro MC",
+      "espessura": 2.0,
+      "gamma_unsat": 17.0,
+      "gamma_sat": 18.0,
+      "modelo": "MC",
+      "drenagem": "D",
+      "E": 15000.0,
+      "nu": 0.3,
+      "c": 5.0,
+      "phi": 28.0,
+      "psi": 0.0,
+      "qs": 20.0,
+      "qb": 0.0
+    },
+    {
+      "gamma_unsat": 16.0,
+      "gamma_sat": 17.0,
+      "qs": 25.0,
+      "qb": 0.0,
+      "nome": "FICTICIO Argila mole SS",
+      "espessura": 4.0,
+      "modelo": "SS",
+      "drenagem": "UA",
+      "lambda_mod": 0.05,
+      "kappa_mod": 0.01,
+      "nu_ur": 0.15,
+      "c": 5.0,
+      "phi": 26.0,
+      "psi": 0.0,
+      "OCR": 1.5
+    },
+    {
+      "gamma_unsat": 16.0,
+      "gamma_sat": 17.0,
+      "qs": 25.0,
+      "qb": 0.0,
+      "nome": "FICTICIO Argila media HS",
+      "espessura": 4.0,
+      "modelo": "HS",
+      "drenagem": "UA",
+      "E50": 12000.0,
+      "Eoed": 12000.0,
+      "Eur": 36000.0,
+      "m": 0.8,
+      "nu_ur": 0.2,
+      "pref": 100.0,
+      "c": 5.0,
+      "phi": 26.0,
+      "psi": 0.0,
+      "OCR": 2.0
+    },
+    {
+      "gamma_unsat": 16.0,
+      "gamma_sat": 17.0,
+      "qs": 40.0,
+      "qb": 0.0,
+      "nome": "FICTICIO Silte HSsmall",
+      "espessura": 4.0,
+      "modelo": "HSsmall",
+      "drenagem": "D",
+      "E50": 20000.0,
+      "Eoed": 20000.0,
+      "Eur": 60000.0,
+      "m": 0.5,
+      "nu_ur": 0.2,
+      "pref": 100.0,
+      "c": 5.0,
+      "phi": 26.0,
+      "psi": 0.0,
+      "G0": 80000.0,
+      "gamma07": 0.0002,
+      "OCR": 1.0
+    },
+    {
+      "nome": "FICTICIO Areia MC",
+      "espessura": 6.0,
+      "gamma_unsat": 18.0,
+      "gamma_sat": 20.0,
+      "modelo": "MC",
+      "drenagem": "D",
+      "E": 60000.0,
+      "nu": 0.3,
+      "c": 1.0,
+      "phi": 33.0,
+      "psi": 3.0,
+      "qs": 80.0,
+      "qb": 3000.0
+    },
+    {
+      "nome": "FICTICIO Base rigida LE",
+      "espessura": 20.0,
+      "gamma_unsat": 20.0,
+      "gamma_sat": 21.0,
+      "modelo": "LE",
+      "drenagem": "D",
+      "E": 300000.0,
+      "nu": 0.25,
+      "qs": 80.0,
+      "qb": 3000.0
+    }
+  ],
+  "estaca": {
+    "fck": 25.0,
+    "E": null,
+    "gamma_concreto": 25.0,
+    "gamma": null,
+    "resistencia": "camadas",
+    "TSkinStartMax": null,
+    "TSkinEndMax": null,
+    "FMax": null
+  },
+  "estacas": [
+    {
+      "nome": "E1",
+      "x": 0.0,
+      "y": 0.0,
+      "z_topo": 0.0,
+      "comprimento": 15.0,
+      "D": 0.5,
+      "carga_kN": 700.0,
+      "grupo": ""
+    }
+  ],
+  "blocos": {
+    "criar": true,
+    "espessura": 1.0,
+    "folga": 0.15,
+    "E": null,
+    "gamma": 25.0,
+    "nu": 0.2,
+    "carga": "distribuida"
+  },
+  "carga": {
+    "fator": 1.0,
+    "passos": 20,
+    "carga_padrao_kN": 500.0
+  },
+  "malha": {
+    "nome": "medium"
+  },
+  "folga_lateral": null,
+  "abaixo_da_ponta": null
+}

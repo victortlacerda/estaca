@@ -82,13 +82,35 @@ lidas inteiras: curvas até 100 % e força normal em todas as estacas.
 
 1. **Rodar pela interface no PLAXIS 3D real**: até agora as rodadas foram pela linha de comando.
 2. **Conferir no PLAXIS real** os outros modelos de solo, o OCR das camadas, o botão Abrir o PLAXIS 3D e a recusa quando o
-   PLAXIS 2D está na porta. A proteção já deixou passar o 3D de verdade; a recusa só foi testada com respostas simuladas.
+   PLAXIS 2D está na porta. Os casos estão prontos, veja a seção seguinte. A proteção já deixou passar o 3D de verdade; a recusa só foi testada com respostas simuladas.
 3. **Comparar com um caso conhecido**, como prova de carga ou o próprio cálculo do GEO5 desta pasta.
 4. **Conversão de DWG** (`utilitarios_plaxis3d/dwg_para_dxf.bat`): precisa do ODA File Converter e ainda não foi testada.
-5. Juntar o ramo `feat/plaxis3d` na `main`, quando o Victor autorizar.
 
 Ainda não faz: carga horizontal ou momento, estaca inclinada ou não circular, bloco como volume, efeito de instalação, atrito
 "Layer dependent" ou multilinear, ligação com o caso do GEO5 e memória de cálculo.
+
+## Casos para testar os outros modelos de solo
+
+Todos em `exemplos/plaxis3d/`, com **solo fictício**: só testam o programa e não servem para projeto. Ainda não rodaram no PLAXIS real.
+Os oito primeiros têm a mesma estaca (D 0,5 m, L 15 m, 700 kN) e as mesmas camadas de cima e de baixo; só muda a do meio, de 2 a 12 m.
+
+| Arquivo | Camada do meio |
+|---|---|
+| `solo_mc.json` | Mohr-Coulomb drenado, a referência |
+| `solo_mc_nao_drenado.json` | Mohr-Coulomb não drenado A |
+| `solo_le.json` | Linear Elastic |
+| `solo_hs.json` | Hardening Soil, OCR 1 |
+| `solo_hssmall_ocr2.json` | HS small, OCR 2 |
+| `solo_ss_ocr1.json` e `solo_ss_ocr3.json` | Soft Soil; só o OCR muda, para ver o efeito dele |
+| `solo_mcc_ocr2.json` | Modified Cam-Clay, OCR 2 |
+| `solo_varias_camadas.json` | seis camadas e cinco modelos juntos, drenados e não drenados |
+| `locacao_solo_ficticio_interface.json` | as mesmas seis camadas e duas estacas, para abrir e rodar pela interface |
+
+O que conferir em cada um:
+
+- `modelo_info.json`: nenhum `[ignorado]` em `log_api`, `avisos` vazio (o PLAXIS ficou com os valores pedidos) e fases sem erro;
+- no Input: modelo, drenagem, parâmetros e OCR de cada camada;
+- nos resultados: leitura completa, curva até 100 % e força normal no topo perto da carga.
 
 ## Sem a interface
 

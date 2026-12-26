@@ -1,0 +1,192 @@
+{
+ "formato": "locacao-fundacoes-plaxis3d",
+ "versao": 1,
+ "gerado_em": "2026-12-21T01:38:42.093Z",
+ "projeto": {
+  "nome": "SOLO FICTICIO teste da interface"
+ },
+ "unidades": {
+  "comprimento": "m",
+  "forca": "kN",
+  "angulo": "graus"
+ },
+ "convencoes": {
+  "z": "z = 0 na superficie do terreno; negativo para baixo (profundidade = -z)",
+  "estaca": "vertical; topo em (x, y, z_topo) e ponta em (x, y, z_ponta = z_topo - comprimento)",
+  "coordenadas": "x, y locais = globais - origem_global"
+ },
+ "origem_global": {
+  "x": 612339,
+  "y": 7801198
+ },
+ "dominio_sugerido": {
+  "xmin": 4.5,
+  "xmax": 26,
+  "ymin": 2,
+  "ymax": 18,
+  "profundidade": 24,
+  "folga_lateral": 6
+ },
+ "estacas": [
+  {
+   "nome": "E1",
+   "x": 12.5,
+   "y": 10,
+   "x_global": 612351.5,
+   "y_global": 7801208,
+   "z_topo": -1,
+   "comprimento": 15,
+   "z_ponta": -16,
+   "D": 0.5,
+   "carga_kN": 600.0,
+   "grupo": ""
+  },
+  {
+   "nome": "E2",
+   "x": 18,
+   "y": 10,
+   "x_global": 612357,
+   "y_global": 7801208,
+   "z_topo": -1,
+   "comprimento": 15,
+   "z_ponta": -16,
+   "D": 0.6,
+   "carga_kN": 600.0,
+   "grupo": ""
+  }
+ ],
+ "app": {
+  "padroes": {
+   "estaca": {
+    "D": 0.4,
+    "comp": 12,
+    "ztopo": -1,
+    "carga": 0
+   }
+  },
+  "origem": {
+   "modo": "min",
+   "x0": 0,
+   "y0": 0
+  },
+  "dominio": {
+   "margem": null,
+   "profundidade": null
+  }
+ },
+ "solo": {
+  "modelo": "por camada",
+  "nivel_agua": -2.0,
+  "camadas": [
+   {
+    "nome": "FICTICIO Aterro MC",
+    "espessura": 2.0,
+    "gamma_unsat": 17.0,
+    "gamma_sat": 18.0,
+    "modelo": "MC",
+    "drenagem": "D",
+    "E": 15000.0,
+    "nu": 0.3,
+    "c": 5.0,
+    "phi": 28.0,
+    "psi": 0.0,
+    "qs": 20.0,
+    "qb": 0.0
+   },
+   {
+    "gamma_unsat": 16.0,
+    "gamma_sat": 17.0,
+    "qs": 25.0,
+    "qb": 0.0,
+    "nome": "FICTICIO Argila mole SS",
+    "espessura": 4.0,
+    "modelo": "SS",
+    "drenagem": "UA",
+    "lambda_mod": 0.05,
+    "kappa_mod": 0.01,
+    "nu_ur": 0.15,
+    "c": 5.0,
+    "phi": 26.0,
+    "psi": 0.0,
+    "OCR": 1.5
+   },
+   {
+    "gamma_unsat": 16.0,
+    "gamma_sat": 17.0,
+    "qs": 25.0,
+    "qb": 0.0,
+    "nome": "FICTICIO Argila media HS",
+    "espessura": 4.0,
+    "modelo": "HS",
+    "drenagem": "UA",
+    "E50": 12000.0,
+    "Eoed": 12000.0,
+    "Eur": 36000.0,
+    "m": 0.8,
+    "nu_ur": 0.2,
+    "pref": 100.0,
+    "c": 5.0,
+    "phi": 26.0,
+    "psi": 0.0,
+    "OCR": 2.0
+   },
+   {
+    "gamma_unsat": 16.0,
+    "gamma_sat": 17.0,
+    "qs": 40.0,
+    "qb": 0.0,
+    "nome": "FICTICIO Silte HSsmall",
+    "espessura": 4.0,
+    "modelo": "HSsmall",
+    "drenagem": "D",
+    "E50": 20000.0,
+    "Eoed": 20000.0,
+    "Eur": 60000.0,
+    "m": 0.5,
+    "nu_ur": 0.2,
+    "pref": 100.0,
+    "c": 5.0,
+    "phi": 26.0,
+    "psi": 0.0,
+    "G0": 80000.0,
+    "gamma07": 0.0002,
+    "OCR": 1.0
+   },
+   {
+    "nome": "FICTICIO Areia MC",
+    "espessura": 6.0,
+    "gamma_unsat": 18.0,
+    "gamma_sat": 20.0,
+    "modelo": "MC",
+    "drenagem": "D",
+    "E": 60000.0,
+    "nu": 0.3,
+    "c": 1.0,
+    "phi": 33.0,
+    "psi": 3.0,
+    "qs": 80.0,
+    "qb": 3000.0
+   },
+   {
+    "nome": "FICTICIO Base rigida LE",
+    "espessura": 20.0,
+    "gamma_unsat": 20.0,
+    "gamma_sat": 21.0,
+    "modelo": "LE",
+    "drenagem": "D",
+    "E": 300000.0,
+    "nu": 0.25,
+    "qs": 80.0,
+    "qb": 3000.0
+   }
+  ]
+ },
+ "modelo_estacas": {
+  "fck_MPa": 25,
+  "bloco_espessura": 1.2,
+  "bloco_folga": 0.15,
+  "fator_carga": 1.0,
+  "passos": 20,
+  "malha": "medium"
+ }
+}

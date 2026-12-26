@@ -79,6 +79,13 @@ for ex in ("estaca_isolada", "grupo_2x2_bloco", "tutorial_bentley_caso_c_estaca"
     arq = str(RAIZ / "exemplos" / "plaxis3d" / f"{ex}.json")
     rodar(ex, ["--caso", arq], E.ler(arq))
 
+ficticios = sorted((RAIZ / "exemplos" / "plaxis3d").glob("*solo_*.json"))
+checar(len(ficticios) == 10, "dez casos de solo fictício")
+for arq in ficticios:
+    caso_f = E.ler(str(arq))
+    checar(all(c["nome"].startswith("FICTICIO") for c in caso_f["camadas"]), f"{arq.stem}: camadas marcadas como fictícias")
+    rodar(arq.stem, ["--caso", str(arq)], caso_f)
+
 loc = str(RAIZ / "exemplos" / "plaxis3d" / "locacao_exemplo_plaxis3d.json")
 caso_loc, _ = E.de_locacao(loc)
 rodar("locação", ["--locacao", loc], caso_loc)
