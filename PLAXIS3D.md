@@ -71,8 +71,8 @@ lidas inteiras: curvas até 100 % e força normal em todas as estacas.
 |---|---|
 | Locação só de estacas: clique, arranjo retangular, DXF, tabela do Excel | testada no navegador |
 | Arquivo ou planilha antiga com sapatas: entram só as estacas, com aviso | testado no navegador |
-| Até duas camadas Mohr-Coulomb, estaca isolada, grupo com bloco (placa), carga em passos e leitura dos resultados | rodou no PLAXIS 3D real |
-| Outros modelos de solo: Hardening Soil, HS small, Soft Soil, Modified Cam-Clay e Linear Elastic; drenado ou não drenado A | testado com PLAXIS simulado |
+| Até seis camadas, estaca isolada, grupo com bloco (placa), carga em passos e leitura dos resultados | rodou no PLAXIS 3D real |
+| Outros modelos de solo: Hardening Soil, HS small, Soft Soil, Modified Cam-Clay e Linear Elastic; drenado ou não drenado A | rodou no PLAXIS 3D real, com solo fictício |
 | Atrito lateral e ponta a partir de q_s e q_b; módulo do concreto pela NBR 6118; peso descontado do solo | contas conferidas à mão |
 | Resultados até o ponto de parada, quando o solo rompe antes do fim | testado com PLAXIS simulado |
 
@@ -81,17 +81,18 @@ lidas inteiras: curvas até 100 % e força normal em todas as estacas.
 ## O que falta
 
 1. **Rodar pela interface no PLAXIS 3D real**: até agora as rodadas foram pela linha de comando.
-2. **Conferir no PLAXIS real** os outros modelos de solo, o OCR das camadas, o botão Abrir o PLAXIS 3D e a recusa quando o
-   PLAXIS 2D está na porta. Os casos estão prontos, veja a seção seguinte. A proteção já deixou passar o 3D de verdade; a recusa só foi testada com respostas simuladas.
+   O arquivo está pronto: `locacao_solo_ficticio_interface.json`.
+2. **Conferir no PLAXIS real** o botão Abrir o PLAXIS 3D e a recusa quando o PLAXIS 2D está na porta. A proteção já deixou passar o 3D de verdade; a recusa só foi testada com respostas simuladas.
 3. **Comparar com um caso conhecido**, como prova de carga ou o próprio cálculo do GEO5 desta pasta.
 4. **Conversão de DWG** (`utilitarios_plaxis3d/dwg_para_dxf.bat`): precisa do ODA File Converter e ainda não foi testada.
 
 Ainda não faz: carga horizontal ou momento, estaca inclinada ou não circular, bloco como volume, efeito de instalação, atrito
 "Layer dependent" ou multilinear, ligação com o caso do GEO5 e memória de cálculo.
 
-## Casos para testar os outros modelos de solo
+## Casos com os outros modelos de solo
 
-Todos em `exemplos/plaxis3d/`, com **solo fictício**: só testam o programa e não servem para projeto. Ainda não rodaram no PLAXIS real.
+Todos em `exemplos/plaxis3d/`, com **solo fictício**: só testam o programa e não servem para projeto. Os nove primeiros rodaram no PLAXIS real; o da
+interface ainda não.
 Os oito primeiros têm a mesma estaca (D 0,5 m, L 15 m, 700 kN) e as mesmas camadas de cima e de baixo; só muda a do meio, de 2 a 12 m.
 
 | Arquivo | Camada do meio |
@@ -106,7 +107,29 @@ Os oito primeiros têm a mesma estaca (D 0,5 m, L 15 m, 700 kN) e as mesmas cama
 | `solo_varias_camadas.json` | seis camadas e cinco modelos juntos, drenados e não drenados |
 | `locacao_solo_ficticio_interface.json` | as mesmas seis camadas e duas estacas, para abrir e rodar pela interface |
 
-O que conferir em cada um:
+Resultados no PLAXIS 3D 24.02.00.1144, em 26/12/2026, com 700 kN na estaca:
+
+| Caso | Recalque (mm) | N no topo (kN) | N na ponta (kN) |
+|---|---|---|---|
+| `solo_mc` | 4,81 | 695 | 143 |
+| `solo_mc_nao_drenado` | 4,29 | 695 | 109 |
+| `solo_le` | 4,81 | 695 | 143 |
+| `solo_hs` | 4,37 | 696 | 117 |
+| `solo_hssmall_ocr2` | 2,56 | 698 | 21 |
+| `solo_ss_ocr1` | 5,11 | 696 | 160 |
+| `solo_ss_ocr3` | 3,33 | 697 | 48 |
+| `solo_mcc_ocr2` | 3,88 | 696 | 83 |
+| `solo_varias_camadas` | 2,95 | 698 | 45 |
+
+- **Execução**: nenhum comando ignorado, nenhum aviso, todas as fases com LogInfo 0 e curvas até 100 % da carga.
+- **Parâmetros**: modelo, drenagem, pesos, resistência, OCR e as rigidezes E, E50, Eur, G0, γ0,7, λ, κ e M foram lidos no projeto salvo,
+  iguais aos pedidos. Eoed, m, pref e o φ do Modified Cam-Clay foram aceitos sem recusa nem aviso, mas não foram lidos no projeto salvo.
+- **OCR**: muda o K0 da camada como manda K0 = K0nc·OCR − νur/(1 − νur)·(OCR − 1). No Soft Soil com OCR 3, a conta e o PLAXIS dão 1,332;
+  com OCR 2, dão 0,873 no HS small e 1,160 no Modified Cam-Clay. Isso também confirma o νur desses casos.
+- **Linear Elastic e Mohr-Coulomb** dão quase o mesmo recalque, 4,810 e 4,814 mm. Os dois têm o mesmo E e ν, e a estaca está a 49 % da
+  resistência informada. É coerente com pouca plastificação do solo, mas os pontos plásticos não foram olhados.
+
+O que conferir numa nova rodada:
 
 - `modelo_info.json`: nenhum `[ignorado]` em `log_api`, `avisos` vazio (o PLAXIS ficou com os valores pedidos) e fases sem erro;
 - no Input: modelo, drenagem, parâmetros e OCR de cada camada;

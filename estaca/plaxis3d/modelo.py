@@ -50,9 +50,8 @@ class EstacasPlaxis3D:
 
     # ------------------------------------------------------------------ solo
     def _solo(self, c):
-        """Material da camada. Mohr-Coulomb drenado já rodou em sapata/. Os outros modelos usam os números do SoilModel
-        e os atributos confirmados no PLAXIS real pelo soiltest/ (criação do material e ensaios); ainda não rodaram
-        neste modelo de estacas. OCR no material: nome confirmado, efeito aqui [não testado]."""
+        """Material da camada. Todos os modelos, a drenagem e o OCR rodaram no PLAXIS 3D real neste modelo de estacas
+        (exemplos/plaxis3d/solo_*.json, 26/12/2026)."""
         g, log = self.g_i, self.log
         mod = c.get("modelo") or "MC"
         info = MODELOS_SOLO[mod]
