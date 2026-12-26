@@ -14,7 +14,9 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ / "testes_plaxis3d" / "fakes"), str(RAIZ)]
 import plxscripting.easy as F  # noqa: E402
-from estaca.plaxis3d import contrato_locacao as CL, entrada as E, modelo as M, servidor as S  # noqa: E402
+from estaca.plaxis3d import api, contrato_locacao as CL, entrada as E, modelo as M, servidor as S  # noqa: E402
+
+api.donos_da_porta = lambda p: ["C:\\Plaxis3DInput.exe" if p == 10000 else "C:\\Plaxis3DOutput.exe"]      # PLAXIS falso
 
 falhas = []
 
@@ -165,6 +167,15 @@ else:
         pg.hover("#gCurva svg")
         bx, bd = pg.locator("#gCurva circle").bounding_box(), pg.locator("#gCurva .dica").bounding_box()
         checar("kN" in pg.inner_text("#gCurva .dica") and abs(bx["y"] - bd["y"]) < 60, "dica com o valor junto do ponto")
+        certo = req("/api/caso?id=" + r["id"], chave=chave)[1]
+        checar(certo["ok"] and pg.locator("#incompleto").count() == 0, "resultado completo não aparece como incompleto")
+        pg.evaluate("r => mostrarResultado(r)", {**certo, "ok": False, "incompleto": True, "erro": "não trouxe a força normal"})
+        checar("Resultado incompleto" in pg.inner_text("#incompleto") and "força normal" in pg.inner_text("#incompleto"), "tela mostra o resultado incompleto")
+        cortada = {k: v for k, v in certo.items() if k != "incompleto"}
+        cortada["curva"] = [c for c in certo["curva"] if c["SumMstage"] < .6]
+        pg.evaluate("r => mostrarResultado(r)", cortada)
+        checar(pg.locator("#incompleto").count() == 1, "rodada antiga com a curva cortada também aparece como incompleta")
+        pg.evaluate("r => mostrarResultado(r)", certo)
         n = pg.evaluate("__app.S.elementos.length")
         pg.evaluate("document.activeElement.blur()")
         pg.keyboard.press("Delete")

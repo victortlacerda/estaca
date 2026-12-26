@@ -9,7 +9,10 @@ Origem de cada comando (para saber o que já rodou no PLAXIS real):
                 ("Pile-raft foundation"): embeddedbeam, embeddedbeammat e suas propriedades, setmaterial do
                 embedded beam, pointload + Fz, activate EmbeddedBeams/PointLoads;
   [não testado] = escrito pela documentação; cada um tenta as grafias conhecidas e grava no log qual funcionou.
-Todos os passos ficam em modelo_info.json (log_api), para corrigir grafias depois da primeira rodada real.
+Em 25/12/2026 o exemplo tutorial_bentley_caso_c_estaca rodou no PLAXIS 3D real (24.02.00.1144) com todos os comandos
+aceitos: uma camada Mohr-Coulomb, uma estaca e carga pontual. Em 26/12/2026 rodou o grupo_2x2_bloco: duas camadas, cinco estacas,
+bloco (placa) com carga distribuída. O activate de placa e de cargas só passou na 2ª opção de api.ativar().
+Todos os passos ficam em modelo_info.json (log_api), para corrigir grafias depois de cada rodada real.
 """
 from __future__ import annotations
 
@@ -17,7 +20,7 @@ import json
 import os
 import time
 
-from .api import ErroPlaxis, achar, ativar, definir, lista, nome_de, opcional, tentar, valor
+from .api import ConexaoPerdida, ErroPlaxis, achar, ativar, conectar, definir, lista, nome_de, opcional, tentar, valor
 from .contrato_locacao import DRENAGENS, MODELOS_SOLO
 
 # campo do contrato -> atributo do material no Input (o 1º é o confirmado no PLAXIS 3D 2024.2, ver soiltest/docs)
@@ -151,7 +154,7 @@ class EstacasPlaxis3D:
         g.SoilContour.initializerectangular(d["xmin"], d["ymin"], d["xmax"], d["ymax"])
 
         self.etapa(f"Borehole e {len(der['camadas'])} camada(s); NA em z = {caso['nivel_agua']} "
-                   f"[1 camada validado; várias: não testado]")
+                   f"[validado]")
         bh = g.borehole(d["xmin"], d["ymin"])
         bh.Head = caso["nivel_agua"]
         for c in der["camadas"]:
@@ -234,15 +237,16 @@ class EstacasPlaxis3D:
             self.etapa(f"{len(pontos)} ponto(s) de curva no topo das estacas / centro dos blocos [validado]")
 
             def _curva():
-                from plxscripting.easy import new_server
-                porta = g.selectmeshpoints()
-                s_o, g_o = new_server(self.host, porta, password=self.senha)
+                s_o, g_o = conectar(g.selectmeshpoints(), self.senha, self.host, "Output")
                 for x, y, z, _ in pontos:
                     g_o.addcurvepoint("node", x, y, z)
                 g_o.update()
                 return True
-            if opcional(log, "pontos de curva", _curva):
-                self.nomes["curva"] = [{"alvo": a, "x": x, "y": y, "z": z} for x, y, z, a in pontos]
+            try:
+                if opcional(log, "pontos de curva", _curva):
+                    self.nomes["curva"] = [{"alvo": a, "x": x, "y": y, "z": z} for x, y, z, a in pontos]
+            except ConexaoPerdida:              # quem caiu foi a janela de pontos; se for o Input, a próxima etapa acusa
+                self.avisos.append("a janela de pontos de curva do PLAXIS fechou: a curva carga × recalque não vai sair.")
 
         self.etapa("Fases: Initial (K0) -> Estacas -> Carga")
         g.gotostages()
@@ -326,6 +330,6 @@ def rodar(s_i, g_i, caso, der, pasta, senha=None, calcular=True, eco=print):
     with open(os.path.join(pasta, "modelo_info.json"), "w", encoding="utf-8") as fh:
         json.dump(info, fh, ensure_ascii=False, indent=1, default=str)
     with open(os.path.join(pasta, "ultimo_modelo_estacas.json"), "w", encoding="utf-8") as fh:
-        json.dump({k: info[k] for k in ("id", "projeto", "nomes", "cargas", "estacas")}, fh, ensure_ascii=False,
+        json.dump({k: info[k] for k in ("id", "projeto", "nomes", "cargas", "estacas", "fases_calc") if k in info}, fh, ensure_ascii=False,
                   indent=1, default=str)
     return info

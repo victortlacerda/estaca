@@ -10,7 +10,7 @@ Opções: --so-conferir (não abre o PLAXIS), --so-montar (não calcula), --port
 
 Também roda pelo executor externo do repositório (ele entrega s_i e g_i já conectados).
 Resultados: resultados/plaxis3d/<id>/  (caso.json, <id>.p3d, modelo_info.json, ultimo_modelo_estacas.json)
-Depois do cálculo: programa_plaxis3d.py --resultados lê o Output (curvas, N ao longo das estacas, resumo).
+Depois do cálculo lê o Output (curvas, N ao longo das estacas, resumo). Para reler: programa_plaxis3d.py --resultados.
 """
 import argparse
 import os
@@ -86,7 +86,8 @@ def main(argv=None, s_i=None, g_i=None):
         return 3
     from .modelo import rodar
     info = rodar(s_i, g_i, caso, der, pasta, senha=senha, calcular=not a.so_montar)
-    print("\n" + ("OK" if info["ok"] else "FALHOU") + f": {info.get('erro', '')}")
+    if not info["ok"]:
+        print(f"\nFALHOU: {info.get('erro', '')}")
     for x in info.get("avisos") or []:
         print("(aviso) " + x)
     print(f"Projeto: {info['projeto']}")
@@ -96,5 +97,18 @@ def main(argv=None, s_i=None, g_i=None):
         print(f"{len(falhas)} passo(s) usaram grafia alternativa ou foram ignorados (veja log_api):")
         for x in falhas[:15]:
             print("  - " + x[:200])
+    # como na interface: mesmo com ruptura na fase Carga há curva até o ponto em que parou
+    if not a.so_montar and info.get("fases_calc"):
+        print("\nLendo os resultados no Output...")
+        from .resultados import ler
+        try:
+            if ler(g_i, senha, info, pasta).faltas:
+                return 1
+        except Exception as e:  # noqa: BLE001
+            print(f"\nINCOMPLETO: o PLAXIS calculou, mas a leitura dos resultados falhou: {e}")
+            print(f"Para tentar de novo: python programa_plaxis3d.py --resultados --abrir --pasta \"{pasta}\"")
+            return 1
+    if info["ok"]:
+        print("\nOK")
     return 0 if info["ok"] else 1
 

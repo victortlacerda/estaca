@@ -15,7 +15,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
+def saida_utf8():
+    """Com a saída redirecionada, o Windows usa cp1252, que não tem γ nem φ, e o print pararia o programa."""
+    for s in (sys.stdout, sys.stderr):
+        if hasattr(s, "reconfigure") and not s.isatty():
+            s.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv=None):
+    saida_utf8()
     argv = list(sys.argv[1:] if argv is None else argv)
     if "--resultados" in argv:
         from estaca.plaxis3d import resultados
