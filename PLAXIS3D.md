@@ -17,7 +17,7 @@ Dê dois cliques em `PROGRAMA_PLAXIS3D.bat` e deixe a janela preta aberta. A int
 Cada rodada fica em `resultados/plaxis3d/<caso>/`, sem apagar a anterior. A senha não é gravada; para não digitar sempre, guarde-a em
 `utilitarios_plaxis3d/senha_plaxis3d.txt`, que fica fora do Git.
 
-## Primeira rodada no PLAXIS 3D real
+## Rodadas no PLAXIS 3D real
 
 Em 25/12/2026, `exemplos/plaxis3d/tutorial_bentley_caso_c_estaca.json` rodou no PLAXIS 3D 24.02.00.1144. Nenhum comando foi recusado,
 todas as fases terminaram (LogInfo 0) e os resultados foram lidos.
@@ -32,6 +32,17 @@ todas as fases terminaram (LogInfo 0) e os resultados foram lidos.
 A conta à mão dá 10% a mais, o que é coerente: ela não tem fundo rígido, e o modelo acaba 20 m abaixo da ponta. **Não há valor da Bentley
 para comparar com esta rodada**: o Caso C do tutorial é um radier com várias estacas, e daqui só foram usados o solo e a estaca.
 
+Em 26/12/2026, `exemplos/plaxis3d/grupo_2x2_bloco.json` também calculou até o fim, com duas camadas e a proteção da porta ligada. O solo
+é fictício, então os números só testam o programa.
+
+| Fundação | Carga | Recalque | Força normal no topo |
+|---|---|---|---|
+| Bloco com 4 estacas, D 0,5 m, L 14 m | 2800 kN | 4,9 mm | 681 a 708 kN por estaca, soma 2783 kN |
+| Estaca isolada, D 0,4 m, L 12 m | 500 kN | 3,5 mm | 498 kN |
+
+As duas rodadas leram os resultados com `--resultados`, em separado. Desde então, `--caso` lê os resultados logo depois do cálculo, como a
+interface; esse passo e a busca da fase Carga pelo nome do Output só foram testados com PLAXIS simulado.
+
 ## Proteção do projeto aberto
 
 Antes de conectar, o programa confere qual programa atende a porta e só segue se for o PLAXIS 3D. Se for o PLAXIS 2D, outro programa
@@ -45,19 +56,18 @@ o servidor de scripts do 3D em outra, como 10010, e informe esse número na aba 
 |---|---|
 | Locação só de estacas: clique, arranjo retangular, DXF, tabela do Excel | testada no navegador |
 | Arquivo ou planilha antiga com sapatas: entram só as estacas, com aviso | testado no navegador |
-| Uma camada Mohr-Coulomb, estaca isolada, carga pontual e leitura dos resultados | rodou no PLAXIS 3D real |
-| Solo em camadas: Mohr-Coulomb, Hardening Soil, HS small, Soft Soil, Modified Cam-Clay e Linear Elastic; drenado ou não drenado A | testado com PLAXIS simulado |
-| Grupo com bloco (placa), carga em passos | testado com PLAXIS simulado |
+| Até duas camadas Mohr-Coulomb, estaca isolada, grupo com bloco (placa), carga em passos e leitura dos resultados | rodou no PLAXIS 3D real |
+| Outros modelos de solo: Hardening Soil, HS small, Soft Soil, Modified Cam-Clay e Linear Elastic; drenado ou não drenado A | testado com PLAXIS simulado |
 | Atrito lateral e ponta a partir de q_s e q_b; módulo do concreto pela NBR 6118; peso descontado do solo | contas conferidas à mão |
-| Curva carga × recalque, força normal ao longo da estaca, resumo por estaca, também quando o solo rompe antes do fim | testado com PLAXIS simulado |
+| Resultados até o ponto de parada, quando o solo rompe antes do fim | testado com PLAXIS simulado |
 
 "PLAXIS simulado" confere o fluxo e os comandos enviados, não os nomes e as respostas do programa real.
 
 ## O que falta
 
-1. **Rodar `exemplos/plaxis3d/grupo_2x2_bloco.json` no PLAXIS 3D real**: várias camadas, bloco e quatro estacas.
-2. **Conferir no PLAXIS real** os outros modelos de solo, o OCR das camadas, o botão Abrir o PLAXIS 3D e a proteção da porta. Ela só foi testada
-   com respostas simuladas; se a consulta ao Windows falhar, o programa se recusa a conectar.
+1. **Rodar pela interface no PLAXIS 3D real**: até agora as rodadas foram pela linha de comando.
+2. **Conferir no PLAXIS real** os outros modelos de solo, o OCR das camadas, o botão Abrir o PLAXIS 3D e a recusa quando o
+   PLAXIS 2D está na porta. A proteção já deixou passar o 3D de verdade; a recusa só foi testada com respostas simuladas.
 3. **Comparar com um caso conhecido**, como prova de carga ou o próprio cálculo do GEO5 desta pasta.
 4. **Conversão de DWG** (`utilitarios_plaxis3d/dwg_para_dxf.bat`): precisa do ODA File Converter e ainda não foi testada.
 5. Juntar o ramo `feat/plaxis3d` na `main`, quando o Victor autorizar.
@@ -70,7 +80,7 @@ Ainda não faz: carga horizontal ou momento, estaca inclinada ou não circular, 
 | Arraste sobre | Faz |
 |---|---|
 | `utilitarios_plaxis3d/CONFERIR_CASO_PLAXIS3D.bat` | um `.json`: mostra o resumo e os avisos, sem abrir o PLAXIS |
-| `utilitarios_plaxis3d/RODAR_CASO_PLAXIS3D.bat` | um `.json`: monta e calcula |
+| `utilitarios_plaxis3d/RODAR_CASO_PLAXIS3D.bat` | um `.json`: monta, calcula e lê os resultados |
 | `utilitarios_plaxis3d/RESULTADOS_PLAXIS3D.bat` | a pasta do caso, ou nada para o mais recente: lê o Output |
 
 O `.json` pode ser um caso de `exemplos/plaxis3d/` ou o arquivo baixado da interface. No terminal:

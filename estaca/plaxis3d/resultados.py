@@ -20,6 +20,20 @@ from .extrair import Extrator
 RAIZ = Path(__file__).resolve().parents[2]
 
 
+def ler(g_i, senha, info, pasta):
+    """Lê o Output do caso aberto no Input e grava os arquivos em `pasta`."""
+    ex = Extrator(g_i, senha, info)
+    arqs = ex.extrair(pasta)
+    for k, v in arqs.items():
+        print(f"  {k}: {v}")
+    ruins = [x for x in ex.log if x.startswith("[ignorado]")]
+    if ruins:
+        print(f"{len(ruins)} leitura(s) falharam (veja extracao_log.json):")
+        for x in ruins[:10]:
+            print("  - " + x[:200])
+    return ex
+
+
 def main(argv=None, s_i=None, g_i=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pasta")
@@ -49,14 +63,6 @@ def main(argv=None, s_i=None, g_i=None):
         return 3
     if a.abrir:
         api.tentar([], "abrir projeto", lambda: s_i.open(info["projeto"]))
-    ex = Extrator(g_i, senha, info)
-    arqs = ex.extrair(pasta)
-    for k, v in arqs.items():
-        print(f"  {k}: {v}")
-    ruins = [x for x in ex.log if x.startswith("[ignorado]")]
-    if ruins:
-        print(f"{len(ruins)} leitura(s) falharam (veja extracao_log.json):")
-        for x in ruins[:10]:
-            print("  - " + x[:200])
+    ler(g_i, senha, info, pasta)
     return 0
 

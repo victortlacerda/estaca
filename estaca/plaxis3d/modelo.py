@@ -10,7 +10,8 @@ Origem de cada comando (para saber o que já rodou no PLAXIS real):
                 embedded beam, pointload + Fz, activate EmbeddedBeams/PointLoads;
   [não testado] = escrito pela documentação; cada um tenta as grafias conhecidas e grava no log qual funcionou.
 Em 25/12/2026 o exemplo tutorial_bentley_caso_c_estaca rodou no PLAXIS 3D real (24.02.00.1144) com todos os comandos
-aceitos: uma camada Mohr-Coulomb, uma estaca e carga pontual. O activate da carga só passou na 2ª opção de api.ativar().
+aceitos: uma camada Mohr-Coulomb, uma estaca e carga pontual. Em 26/12/2026 rodou o grupo_2x2_bloco: duas camadas, cinco estacas,
+bloco (placa) com carga distribuída. O activate de placa e de cargas só passou na 2ª opção de api.ativar().
 Todos os passos ficam em modelo_info.json (log_api), para corrigir grafias depois de cada rodada real.
 """
 from __future__ import annotations
@@ -153,7 +154,7 @@ class EstacasPlaxis3D:
         g.SoilContour.initializerectangular(d["xmin"], d["ymin"], d["xmax"], d["ymax"])
 
         self.etapa(f"Borehole e {len(der['camadas'])} camada(s); NA em z = {caso['nivel_agua']} "
-                   f"[1 camada validado; várias: não testado]")
+                   f"[validado]")
         bh = g.borehole(d["xmin"], d["ymin"])
         bh.Head = caso["nivel_agua"]
         for c in der["camadas"]:

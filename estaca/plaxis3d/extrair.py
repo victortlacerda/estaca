@@ -5,7 +5,7 @@
     carga = ΣMstage × F do ponto, recalque = −Uz do nó  [validado na sapata: g_i.view, g_o.Nodes,
     Steps.value, Reached.SumMstage, getcurveresults(..., ResultTypes.Soil.Uz)];
   - força normal ao longo de cada estaca no último passo da fase Carga  [rodou no PLAXIS 3D real
-    com uma estaca; separação de várias estacas não testada]: getresults da fase
+    com uma estaca e com cinco]: getresults da fase
     inteira (X, Y, Z, N do EmbeddedBeam) e separação por estaca pela posição (x, y), como no exemplo oficial de
     força em âncora da Bentley; também tenta o atrito (Tskin);
   - resumo por estaca: N no topo e na ponta, atrito mobilizado (N_topo − N_ponta) e comparação com a resistência
@@ -18,6 +18,7 @@ import csv
 import json
 import math
 import os
+import re
 
 from .api import ErroPlaxis, conectar, opcional, tentar, valor
 
@@ -47,6 +48,20 @@ def mstage(passo):
     raise ErroPlaxis("SumMstage não encontrado no passo")
 
 
+def achar_fase(log, fases, nome):
+    """Fase pelo nome dado na montagem. O Output acrescenta o nome interno: "Carga" vira "Carga [Phase_2]"."""
+    lidas = []
+    for f in fases:
+        try:
+            lidas.append(str(valor(f.Identification)))
+        except Exception:  # noqa: BLE001
+            continue
+        if re.sub(r"\s*\[[^\[\]]*\]\s*$", "", lidas[-1]) == nome:
+            return f
+    log.append(f"[ignorado] fase {nome!r} não encontrada em {lidas}; usei a última")
+    return fases[-1]
+
+
 class Extrator:
     def __init__(self, g_i, senha, info, host="localhost", log=None, eco=print):
         self.g_i, self.senha, self.info, self.host = g_i, senha, info, host
@@ -55,24 +70,9 @@ class Extrator:
 
     def abrir_output(self):
         g_i = self.g_i
-        fase_in = None
-        for f in g_i.Phases:
-            try:
-                if str(valor(f.Identification)) == "Carga":
-                    fase_in = f
-            except Exception:  # noqa: BLE001
-                pass
-        fase_in = fase_in or g_i.Phases[-1]
-        s_o, g_o = conectar(g_i.view(fase_in), self.senha, self.host, "Output")
+        s_o, g_o = conectar(g_i.view(achar_fase(self.log, g_i.Phases, "Carga")), self.senha, self.host, "Output")
         self.g_o = g_o
-        fase = None
-        for f in g_o.Phases:
-            try:
-                if str(valor(f.Identification)) == "Carga":
-                    fase = f
-            except Exception:  # noqa: BLE001
-                pass
-        self.fase = fase or g_o.Phases[-1]
+        self.fase = achar_fase(self.log, g_o.Phases, "Carga")
         return g_o
 
     # ------------------------------------------------------------------ curva

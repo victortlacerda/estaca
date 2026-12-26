@@ -58,6 +58,12 @@ def rodar(nome, args, caso_para_geom, recusar=()):
         else:
             checar(any(x.startswith("[ignorado] embeddedbeammat") for x in info["log_api"]),
                    f"{nome}: forma curta recusada e caminho propriedade a propriedade usado")
+        lidos = ("estacas_curva.csv", "estacas_N.csv", "estacas_resumo.csv")
+        checar(all(os.path.exists(os.path.join(pasta, a)) for a in lidos), f"{nome}: --caso já lê os resultados")
+        log = json.load(open(os.path.join(pasta, "extracao_log.json"), encoding="utf-8"))
+        checar(not any("não encontrada" in x for x in log), f"{nome}: fase Carga achada com o nome do Output real")
+        for a in lidos:
+            os.remove(os.path.join(pasta, a))
         cod2 = R.main(["--pasta", pasta, "--senha", "teste"])
         checar(cod2 == 0 and os.path.exists(os.path.join(pasta, "estacas_curva.csv")), f"{nome}: curva extraída")
         checar(os.path.exists(os.path.join(pasta, "estacas_N.csv")), f"{nome}: N ao longo das estacas extraído")
@@ -126,6 +132,13 @@ checar(abs((m["TSkinStartMax"] + m["TSkinEndMax"]) / 2 * 12 - Rl) < 0.05, "reta 
 checar(abs(m["FMax"] - 3000 * math.pi * 0.25 / 4) < 0.01, "F_max = q_b·π·D²/4")
 checar(abs(d["E_estaca"] - 0.8625 * 5600 * 5 * 1000) < 1e-6, "Ecs da NBR 6118 com fck 25")
 checar(abs(m["gamma"] - (25 - (3 * 17 + 3 * 18 + 6 * 20) / 12)) < 1e-9, "γ efetivo = γ_concreto − γ médio do solo")
+
+from estaca.plaxis3d.extrair import achar_fase  # noqa: E402
+log = []
+fs = [F.Phase(n) for n in ("Initial phase [InitialPhase]", "Estacas [Phase_1]", "Carga [Phase_2]", "Recarga [Phase_3]")]
+checar(achar_fase(log, fs, "Carga") is fs[2] and achar_fase(log, [F.Phase("Carga"), fs[3]], "Carga")._p["Name"].value == "Carga"
+       and not log, "fase Carga achada com e sem o nome interno, mesmo sem ser a última")
+checar(achar_fase(log, fs[:2], "Carga") is fs[1] and log[0].startswith("[ignorado]"), "fase Carga ausente: usa a última e registra")
 
 print(f"\n{len(falhas)} falha(s)")
 sys.exit(1 if falhas else 0)
