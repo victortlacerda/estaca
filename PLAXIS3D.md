@@ -40,8 +40,9 @@ Em 26/12/2026, `exemplos/plaxis3d/grupo_2x2_bloco.json` também calculou até o 
 | Bloco com 4 estacas, D 0,5 m, L 14 m | 2800 kN | 4,9 mm | 681 a 708 kN por estaca, soma 2783 kN |
 | Estaca isolada, D 0,4 m, L 12 m | 500 kN | 3,5 mm | 498 kN |
 
-As duas rodadas leram os resultados com `--resultados`, em separado. Desde então, `--caso` lê os resultados logo depois do cálculo, como a
-interface; esse passo e a busca da fase Carga pelo nome do Output só foram testados com PLAXIS simulado.
+No mesmo dia, esse caso foi repetido no PLAXIS real com a versão 4b0cd58, que lê os resultados logo depois do cálculo e acha a fase Carga
+pelo nome do Output. A leitura veio completa, sem nenhum comando ignorado, em 80 s no total, e as curvas e forças normais foram iguais às
+da primeira vez.
 
 ## Proteção do projeto aberto
 
@@ -61,7 +62,8 @@ defeito. Agora:
 - para ler de novo sem recalcular: `python programa_plaxis3d.py --resultados --abrir --pasta <pasta do caso>`;
 - resultados antigos com a curva cortada também aparecem como incompletos na tela.
 
-Isso foi testado **só com PLAXIS simulado**. As duas rodadas reais acima foram lidas inteiras: curvas até 100 % e força normal em todas as estacas.
+A reabertura e o aviso de INCOMPLETO foram testados **só com PLAXIS simulado**: nas rodadas reais de estacas o Output não caiu. Todas foram
+lidas inteiras: curvas até 100 % e força normal em todas as estacas.
 
 ## O que já foi feito
 
