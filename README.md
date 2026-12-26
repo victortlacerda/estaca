@@ -26,7 +26,7 @@ O cálculo manual e a memória funcionam sem o GEO5. A conferência precisa do G
 
 ## Comparação com o GEO5
 
-Seis casos calculados no app e no GEO5 2024 em 24 e 25/12/2026 (`python testes_geo5/casos.py`). A maior diferença de cada grupo:
+Sete casos calculados no app e no GEO5 2024 em 24 e 25/12/2026 (`python testes_geo5/casos.py`). A maior diferença de cada grupo:
 
 | Caso | Capacidade e FS | Curva de recalque (kN) | Deslocamento horizontal, V e M | Seção (NRd, MRd, VRd) |
 |---|---|---|---|---|
@@ -36,6 +36,7 @@ Seis casos calculados no app e no GEO5 2024 em 24 e 25/12/2026 (`python testes_g
 | Tubular cravada, com escavação e NA, kh linear | 0,1 % | 0,7 % | 0,4 % | o GEO5 não verifica |
 | Ponta engastada e cabeça sem giro, kh de Matlock e Reese | 0,1 % | 0,7 % | 0,5 % | 0,9 % |
 | Tracionada, com NA | 0,2 % | 0,1 % | arredondamento | 0,6 % |
+| Tubular tracionada, com escavação e NA, kh linear | 0,1 % | 0,7 % | 0,4 % | o GEO5 não verifica |
 
 Os recalques em mm ficam dentro de 3 % ou do arredondamento do relatório (0,1 mm). Com várias cargas
 de projeto a seção é comparada na mais desfavorável, a que o GEO5 mostra. Na cabeça sem giro, o GEO5 recebe o momento de engastamento calculado pelo app.
