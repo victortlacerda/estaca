@@ -9,7 +9,9 @@ Origem de cada comando (para saber o que já rodou no PLAXIS real):
                 ("Pile-raft foundation"): embeddedbeam, embeddedbeammat e suas propriedades, setmaterial do
                 embedded beam, pointload + Fz, activate EmbeddedBeams/PointLoads;
   [não testado] = escrito pela documentação; cada um tenta as grafias conhecidas e grava no log qual funcionou.
-Todos os passos ficam em modelo_info.json (log_api), para corrigir grafias depois da primeira rodada real.
+Em 25/12/2026 o exemplo tutorial_bentley_caso_c_estaca rodou no PLAXIS 3D real (24.02.00.1144) com todos os comandos
+aceitos: uma camada Mohr-Coulomb, uma estaca e carga pontual. O activate da carga só passou na 2ª opção de api.ativar().
+Todos os passos ficam em modelo_info.json (log_api), para corrigir grafias depois de cada rodada real.
 """
 from __future__ import annotations
 
@@ -17,7 +19,7 @@ import json
 import os
 import time
 
-from .api import ErroPlaxis, achar, ativar, definir, lista, nome_de, opcional, tentar, valor
+from .api import ErroPlaxis, achar, ativar, conectar, definir, lista, nome_de, opcional, tentar, valor
 from .contrato_locacao import DRENAGENS, MODELOS_SOLO
 
 # campo do contrato -> atributo do material no Input (o 1º é o confirmado no PLAXIS 3D 2024.2, ver soiltest/docs)
@@ -234,9 +236,7 @@ class EstacasPlaxis3D:
             self.etapa(f"{len(pontos)} ponto(s) de curva no topo das estacas / centro dos blocos [validado]")
 
             def _curva():
-                from plxscripting.easy import new_server
-                porta = g.selectmeshpoints()
-                s_o, g_o = new_server(self.host, porta, password=self.senha)
+                s_o, g_o = conectar(g.selectmeshpoints(), self.senha, self.host, "Output")
                 for x, y, z, _ in pontos:
                     g_o.addcurvepoint("node", x, y, z)
                 g_o.update()

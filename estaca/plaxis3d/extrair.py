@@ -4,7 +4,8 @@
   - curva carga × recalque de cada ponto de curva (topo de estaca ou centro de bloco):
     carga = ΣMstage × F do ponto, recalque = −Uz do nó  [validado na sapata: g_i.view, g_o.Nodes,
     Steps.value, Reached.SumMstage, getcurveresults(..., ResultTypes.Soil.Uz)];
-  - força normal ao longo de cada estaca no último passo da fase Carga  [não testado]: getresults da fase
+  - força normal ao longo de cada estaca no último passo da fase Carga  [rodou no PLAXIS 3D real
+    com uma estaca; separação de várias estacas não testada]: getresults da fase
     inteira (X, Y, Z, N do EmbeddedBeam) e separação por estaca pela posição (x, y), como no exemplo oficial de
     força em âncora da Bentley; também tenta o atrito (Tskin);
   - resumo por estaca: N no topo e na ponta, atrito mobilizado (N_topo − N_ponta) e comparação com a resistência
@@ -18,7 +19,7 @@ import json
 import math
 import os
 
-from .api import ErroPlaxis, opcional, tentar, valor
+from .api import ErroPlaxis, conectar, opcional, tentar, valor
 
 DEC = ","
 
@@ -53,7 +54,6 @@ class Extrator:
         self.eco = eco
 
     def abrir_output(self):
-        from plxscripting.easy import new_server
         g_i = self.g_i
         fase_in = None
         for f in g_i.Phases:
@@ -63,8 +63,7 @@ class Extrator:
             except Exception:  # noqa: BLE001
                 pass
         fase_in = fase_in or g_i.Phases[-1]
-        porta = g_i.view(fase_in)
-        s_o, g_o = new_server(self.host, porta, password=self.senha)
+        s_o, g_o = conectar(g_i.view(fase_in), self.senha, self.host, "Output")
         self.g_o = g_o
         fase = None
         for f in g_o.Phases:

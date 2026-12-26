@@ -17,14 +17,37 @@ Dê dois cliques em `PROGRAMA_PLAXIS3D.bat` e deixe a janela preta aberta. A int
 Cada rodada fica em `resultados/plaxis3d/<caso>/`, sem apagar a anterior. A senha não é gravada; para não digitar sempre, guarde-a em
 `utilitarios_plaxis3d/senha_plaxis3d.txt`, que fica fora do Git.
 
+## Primeira rodada no PLAXIS 3D real
+
+Em 25/12/2026, `exemplos/plaxis3d/tutorial_bentley_caso_c_estaca.json` rodou no PLAXIS 3D 24.02.00.1144. Nenhum comando foi recusado,
+todas as fases terminaram (LogInfo 0) e os resultados foram lidos.
+
+| Uma estaca, D 1,5 m, L 20 m, 5000 kN, uma camada Mohr-Coulomb (E 5000 kPa) | Valor |
+|---|---|
+| Recalque do topo | 64,3 mm |
+| Força normal no topo e na ponta | 4948 kN e 191 kN |
+| Atrito mobilizado, de 7000 kN informados | 4756 kN |
+| Recalque à mão, Randolph e Wroth (meio elástico sem fundo) | 71 mm |
+
+A conta à mão dá 10% a mais, o que é coerente: ela não tem fundo rígido, e o modelo acaba 20 m abaixo da ponta. **Não há valor da Bentley
+para comparar com esta rodada**: o Caso C do tutorial é um radier com várias estacas, e daqui só foram usados o solo e a estaca.
+
+## Proteção do projeto aberto
+
+Antes de conectar, o programa confere qual programa atende a porta e só segue se for o PLAXIS 3D. Se for o PLAXIS 2D, outro programa
+ou se não der para saber, ele para sem enviar a senha e sem fechar nada. O PLAXIS 2D costuma usar a mesma porta 10000: nesse caso, ligue
+o servidor de scripts do 3D em outra, como 10010, e informe esse número na aba PLAXIS 3D. Se o PLAXIS 3D já tiver um projeto aberto, ele
+é fechado, depois da confirmação na interface.
+
 ## O que já foi feito
 
 | Parte | Situação |
 |---|---|
 | Locação só de estacas: clique, arranjo retangular, DXF, tabela do Excel | testada no navegador |
 | Arquivo ou planilha antiga com sapatas: entram só as estacas, com aviso | testado no navegador |
+| Uma camada Mohr-Coulomb, estaca isolada, carga pontual e leitura dos resultados | rodou no PLAXIS 3D real |
 | Solo em camadas: Mohr-Coulomb, Hardening Soil, HS small, Soft Soil, Modified Cam-Clay e Linear Elastic; drenado ou não drenado A | testado com PLAXIS simulado |
-| Estaca isolada e grupo com bloco (placa), carga em passos | testado com PLAXIS simulado |
+| Grupo com bloco (placa), carga em passos | testado com PLAXIS simulado |
 | Atrito lateral e ponta a partir de q_s e q_b; módulo do concreto pela NBR 6118; peso descontado do solo | contas conferidas à mão |
 | Curva carga × recalque, força normal ao longo da estaca, resumo por estaca, também quando o solo rompe antes do fim | testado com PLAXIS simulado |
 
@@ -32,13 +55,12 @@ Cada rodada fica em `resultados/plaxis3d/<caso>/`, sem apagar a anterior. A senh
 
 ## O que falta
 
-1. **Primeira rodada no PLAXIS 3D real.** Comece com `exemplos/plaxis3d/tutorial_bentley_caso_c_estaca.json`, que tem os parâmetros da estaca
-   do tutorial da Bentley. Depois `grupo_2x2_bloco.json`, que testa várias camadas, bloco e duas curvas.
-2. **Conferir no PLAXIS real** o que tem mais chance de precisar de ajuste: o botão Abrir o PLAXIS 3D, o OCR das camadas, a leitura da
-   força normal e do atrito no Output (o nome dos resultados fica em `extracao_log.json`).
+1. **Rodar `exemplos/plaxis3d/grupo_2x2_bloco.json` no PLAXIS 3D real**: várias camadas, bloco e quatro estacas.
+2. **Conferir no PLAXIS real** os outros modelos de solo, o OCR das camadas, o botão Abrir o PLAXIS 3D e a proteção da porta. Ela só foi testada
+   com respostas simuladas; se a consulta ao Windows falhar, o programa se recusa a conectar.
 3. **Comparar com um caso conhecido**, como prova de carga ou o próprio cálculo do GEO5 desta pasta.
 4. **Conversão de DWG** (`utilitarios_plaxis3d/dwg_para_dxf.bat`): precisa do ODA File Converter e ainda não foi testada.
-5. Juntar o ramo `feat/plaxis3d` na `main` depois da rodada real.
+5. Juntar o ramo `feat/plaxis3d` na `main`, quando o Victor autorizar.
 
 Ainda não faz: carga horizontal ou momento, estaca inclinada ou não circular, bloco como volume, efeito de instalação, atrito
 "Layer dependent" ou multilinear, ligação com o caso do GEO5 e memória de cálculo.
