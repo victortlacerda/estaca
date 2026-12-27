@@ -62,8 +62,9 @@ defeito. Agora:
 - para ler de novo sem recalcular: `python programa_plaxis3d.py --resultados --abrir --pasta <pasta do caso>`;
 - resultados antigos com a curva cortada também aparecem como incompletos na tela.
 
-A reabertura e o aviso de INCOMPLETO foram testados **só com PLAXIS simulado**: nas rodadas reais de estacas o Output não caiu. Todas foram
-lidas inteiras: curvas até 100 % e força normal em todas as estacas.
+Aqui a reabertura e o aviso de INCOMPLETO foram testados **só com PLAXIS simulado**: nas rodadas reais de estacas o Output não caiu, e todas
+foram lidas inteiras. O mesmo mecanismo passou no PLAXIS real no app de sapatas, em 26/12/2026: com uma queda, reabriu e deu os mesmos
+números; com quedas seguidas, saiu INCOMPLETO. Quando o Output não reabre, o PLAXIS devolve a porta 0, e o log diz isso.
 
 ## O que já foi feito
 
@@ -123,7 +124,8 @@ Resultados no PLAXIS 3D 24.02.00.1144, em 26/12/2026, com 700 kN na estaca:
 
 - **Execução**: nenhum comando ignorado, nenhum aviso, todas as fases com LogInfo 0 e curvas até 100 % da carga.
 - **Parâmetros**: modelo, drenagem, pesos, resistência, OCR e as rigidezes E, E50, Eur, G0, γ0,7, λ, κ e M foram lidos no projeto salvo,
-  iguais aos pedidos. Eoed, m, pref e o φ do Modified Cam-Clay foram aceitos sem recusa nem aviso, mas não foram lidos no projeto salvo.
+  iguais aos pedidos. Eoed, m, pref e νur foram lidos no `solo_hs`; o φ e o νur do
+  Modified Cam-Clay, no `solo_mcc_ocr2`. Também iguais.
 - **OCR**: muda o K0 da camada como manda K0 = K0nc·OCR − νur/(1 − νur)·(OCR − 1). No Soft Soil com OCR 3, a conta e o PLAXIS dão 1,332;
   com OCR 2, dão 0,873 no HS small e 1,160 no Modified Cam-Clay. Isso também confirma o νur desses casos.
 - **Linear Elastic e Mohr-Coulomb** dão quase o mesmo recalque, 4,810 e 4,814 mm. Os dois têm o mesmo E e ν, e a estaca está a 49 % da

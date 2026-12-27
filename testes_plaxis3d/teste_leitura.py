@@ -49,7 +49,8 @@ def ver(self, fase, _ver=F.Input.view):
     CAI["aberturas"] += 1
     if CAI["aberturas"] > 1 and CAI["volta"]:
         CAI["em"] = None
-    return _ver(self, fase)
+    porta = _ver(self, fase)
+    return 0 if CAI["aberturas"] > 1 and CAI["volta"] is None else porta      # None: o Output não reabre
 
 
 marcar = F.Output.addcurvepoint
@@ -99,6 +100,9 @@ with tempfile.TemporaryDirectory() as PASTA:
     cod, txt = linha("curva", 5, False)
     checar(cod == 1 and "INCOMPLETO" in txt and "a curva carga" in txt and "parou de responder" in txt and "\nOK" not in txt
            and CAI["chamadas"] < 10, f"cai de vez na curva: INCOMPLETO, saída 1, e para logo ({CAI['chamadas']} leituras)")
+    cod, txt = linha("curva", 5, None)
+    checar(cod == 1 and "INCOMPLETO" in txt and "devolveu a porta 0" in (Path(PASTA) / ID / "extracao_log.json").read_text(encoding="utf-8"),
+           "Output que não reabre (porta 0): INCOMPLETO, com a causa no log")
     cod, txt = linha("forca", 2, False)
     checar(cod == 1 and "a força normal nas estacas" in txt and "a curva carga" not in txt.split("INCOMPLETO")[1], "cai depois da curva: acusa só a força normal")
     cod, txt = linha("forca", 2, False, reler=True)
