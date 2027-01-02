@@ -12,6 +12,7 @@ import numpy as np
 
 MODELOS = {"constant": "constante (constant)", "linear": "linear, Bowles (linear)", "csn": "CSN 73 1004 (according to CSN 73 1004)",
            "matlock": "Matlock e Reese (according to Matlock and Reese)", "vesic": "Vesić (according to Vesic)"}
+CRESCENTES = ("linear", "csn", "matlock")         # modelos em que kh cresce com a profundidade (na ČSN, só o solo granular)
 PARAMETROS = {"constant": ("beta",), "linear": ("beta", "k"), "csn": ("coesivo", "nh"), "matlock": ("nh",), "vesic": ("E",)}
 
 
@@ -21,8 +22,8 @@ def edef(E_oed, nu):
 
 
 def kh(modelo, cm, z, d, l, Ep, Ip, hz=0.0):
-    """Módulo de reação horizontal kh (MN/m³) à profundidade z abaixo do terreno acabado, que está hz abaixo do original.
-    No GEO5 o kh que cresce com a profundidade conta a partir do terreno original. Ep em MPa, Ip em m⁴."""
+    """Módulo de reação horizontal kh (MN/m³) à profundidade z abaixo do terreno acabado. Ep em MPa, Ip em m⁴.
+    hz: soma a escavação a z; só na comparação com o GEO5, em que o kh que cresce com a profundidade conta do terreno original."""
     if z < 0:
         return 0.0                                   # trecho livre, acima do terreno
     z += hz
@@ -81,15 +82,15 @@ def resolver(L, EI, largura, ks, H, M, base_engastada=False, cabeca_sem_giro=Fal
     return np.concatenate([[0.0], np.cumsum(hs)]), u[0::2], u[1::2], V, Mz
 
 
-def calcular(modelo, perfil_em, g, sec, Ep, H, M, n=120, limites=(), **apoio):
+def calcular(modelo, perfil_em, g, sec, Ep, H, M, n=120, limites=(), como_geo5=False, **apoio):
     """perfil_em(z): camada na profundidade z do terreno original; g: geometria normalizada; sec: seção (d, I);
-    limites: profundidades dos limites das camadas no terreno original."""
+    limites: profundidades dos limites das camadas no terreno original; como_geo5: z de kh a partir do terreno original, não do acabado."""
     L = g["l"]
     nos = malha(L, [g["h"], *(x - g["hz"] + g["h"] for x in limites)], n)
     ks = []
     for a, b in zip(nos, nos[1:]):
         z = (a + b) / 2 - g["h"]                     # profundidade do meio do trecho abaixo do terreno acabado
-        ks.append(1e3 * kh(modelo, perfil_em(max(z, 0) + g["hz"]), z, sec["d"], L, Ep, sec["I"], g["hz"]))
+        ks.append(1e3 * kh(modelo, perfil_em(max(z, 0) + g["hz"]), z, sec["d"], L, Ep, sec["I"], g["hz"] if como_geo5 else 0.0))
     z, u, giro, V, Mz = resolver(L, Ep * 1e3 * sec["I"], sec["d"], ks, H, M, hs=np.diff(nos), **apoio)
     return {"z": z.tolist(), "u": (u * 1e3).tolist(), "giro": (giro * 1e3).tolist(), "V": V.tolist(), "M": Mz.tolist(),
             "kh": [k / 1e3 for k in ks], "umax": float(np.max(np.abs(u)) * 1e3), "Vmax": float(np.max(np.abs(V))),

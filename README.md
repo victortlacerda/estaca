@@ -43,6 +43,16 @@ de projeto a seção é comparada na mais desfavorável, a que o GEO5 mostra. Na
 O GEO5 trata a estaca tubular
 como maciça no peso próprio e no recalque. O app dimensiona com a área real da parede e só usa a regra do GEO5 na tabela de comparação.
 
+Desde 02/01/2027 o app também difere do GEO5, de propósito, em três pontos. Na tabela de comparação ele refaz a conta com a regra do GEO5:
+
+| Ponto | App | GEO5 |
+|---|---|---|
+| Ponta drenada no NAVFAC | σ′v limitada à de 20 diâmetros de profundidade | σ′v inteira |
+| kh que cresce com a profundidade, com escavação | conta do terreno acabado | conta do terreno original |
+| Concreto acima de 40 MPa | redutor ηc (NBR 6118:2023, 8.2.10.1) | sem o redutor |
+
+Memórias anteriores de estacas com mais de 20 diâmetros, com escavação ou com concreto acima de 40 MPa precisam ser refeitas.
+
 ## O que não faz
 
 * Camada incompressível abaixo da ponta, seção variável, base injetada e seção definida pelo usuário.

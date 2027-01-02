@@ -1,4 +1,4 @@
-"""Verificação da seção de concreto armado da estaca pela NBR 6118: flexão composta (17.2), cortante (17.4.2.2, modelo I)
+"""Verificação da seção de concreto armado da estaca pela NBR 6118:2023: flexão composta (17.2), cortante (17.4.2.2, modelo I)
 e taxa de armadura (17.3.5). É a verificação que o GEO5 faz no quadro Horizontal cap. com a configuração Brasil."""
 from __future__ import annotations
 
@@ -72,15 +72,21 @@ def texto_barras(arm, br):
     return f"4 ϕ {br(arm['fi_canto'], 1)} mm nos cantos" + (f" e {arm['n_lado']} ϕ {br(arm['fi'], 1)} mm por lado" if arm["n_lado"] else "")
 
 
-def bloco(fck, circular):
-    """NBR 6118, 17.2.2-e: bloco retangular de tensões, altura λ·x e tensão αc·fcd (10 % menor quando a largura da seção
-    diminui a partir da linha neutra para a borda comprimida, como na seção circular)."""
+def eta_c(fck):
+    """Redutor ηc do concreto acima de 40 MPa (NBR 6118:2023, 8.2.10.1)."""
+    return 1.0 if fck <= 40 else (40 / fck) ** (1 / 3)
+
+
+def bloco(fck, circular, como_geo5=False):
+    """NBR 6118, 17.2.2-e: bloco retangular de tensões, altura λ·x e tensão αc·ηc·fcd (10 % menor quando a largura da seção
+    diminui a partir da linha neutra para a borda comprimida, como na seção circular).
+    como_geo5: sem o ηc, só para a comparação."""
     lam = 0.8 if fck <= 50 else 0.8 - (fck - 50) / 400
     ac = 0.85 if fck <= 50 else 0.85 * (1 - (fck - 50) / 200)
-    return lam, ac * (0.9 if circular else 1.0)
+    return lam, ac * (0.9 if circular else 1.0) * (1.0 if como_geo5 else eta_c(fck))
 
 
-def diagrama(sec, arm, fck, fyk, gc, gs, n=400):
+def diagrama(sec, arm, fck, fyk, gc, gs, n=400, como_geo5=False):
     """Pontos (N, M) resistentes de cálculo (kN, kN·m), compressão positiva, da tração simples à compressão simples."""
     y, A = _fibras(sec, 1200)
     p = posicoes(sec, arm)
@@ -89,7 +95,7 @@ def diagrama(sec, arm, fck, fyk, gc, gs, n=400):
     ecu = 0.0035 if fck <= 50 else 0.0026 + 0.035 * ((90 - fck) / 100) ** 4
     ec2 = 0.002 if fck <= 50 else 0.002 + 0.000085 * (fck - 50) ** .53
     ds = h / 2 - yb.min()                            # altura útil até a barra mais afastada
-    lam, ac = bloco(fck, sec["tipo"] == "circular")
+    lam, ac = bloco(fck, sec["tipo"] == "circular", como_geo5)
     defs = [(e, (e + 0.01) / ds) for e in np.linspace(-0.01, ecu, n // 2)]                          # domínios 1 e 2 (topo, curvatura)
     defs += [(ecu, (ecu - e) / ds) for e in np.linspace(-0.01, ecu * (h - ds) / h, n // 4)]        # 3, 4 e 4a
     yp = h * (ecu - ec2) / ecu                                                                        # 5: gira em torno de ε = εc2

@@ -170,7 +170,7 @@ Unidades m, kN e dia; z = 0 no terreno, negativo para baixo.
 * **Estaca**: `embeddedbeam` do topo para a ponta, seção circular maciça, ligação no topo padrão do PLAXIS (rígida).
 * **Peso**: γ do concreto menos o γ médio do solo ao longo da estaca, porque o embedded beam se sobrepõe ao solo.
 * **Atrito**: T = q_s·π·D por camada, ajustado a uma reta que preserva o atrito total. **Ponta**: F_max = q_b·π·D²/4.
-* **Módulo**: informado ou Ecs da NBR 6118:2014, item 8.2.8.
+* **Módulo**: informado ou Ecs da NBR 6118:2023, item 8.2.8.
 * **Bloco**: uma placa elástica por grupo, no topo das estacas, com a carga distribuída ou pontual.
 * **Domínio**: folga de máx(10·D, 0,5·L, 5 m) para os lados e máx(5 m, 0,5·L) abaixo da ponta, ou o que a interface sugerir.
 * **Fases**: inicial (K0), instalação das estacas e carga em passos.

@@ -30,9 +30,10 @@ O preenchimento está em `estaca/geo5/pile.py` e a comparação em `estaca/confe
 - Limites: diâmetro ou lado de 0,15 a 6,00 m; slim = 0,1 mm trava o GEO5.
 - Verificação vertical: usa todas as cargas, de projeto e de serviço. Na tração desconta sempre o peso próprio, Vd = |N| − Wp; na compressão
   só o soma com "Consider the self weight of pile" (quadro Load).
-- kh: a profundidade z do kh crescente conta a partir do terreno original, mesmo com escavação hz (medido no modelo CSN). A solução do GEO5 é a
+- kh: a profundidade z do kh crescente conta a partir do terreno original, mesmo com escavação hz (medido no modelo CSN). O app só segue essa regra na comparação; no projeto, z conta do terreno acabado. A solução do GEO5 é a
   da malha fina: com 30 trechos iguais o deslocamento sai até 1 a 7 % diferente quando o limite de camada cai no meio de um trecho.
-- Concreto (NBR 6118, deduzido dos relatórios): bloco retangular com 0,85·0,9·fcd na seção circular, sem descontar as barras; cortante
+- Ponta do NAVFAC: o GEO5 usa a tensão inteira; no projeto o app a limita à de 20 diâmetros.
+- Concreto (NBR 6118, deduzido dos relatórios; sem o redutor ηc, que o app aplica no projeto): bloco retangular com 0,85·0,9·fcd na seção circular, sem descontar as barras; cortante
   com bw = 0,88·D e d = 0,80·D. Seção quadrada: flexão composta na diagonal (45°) com 0,85·fcd, sem descontar as barras (`testes_geo5/k8.py`).
 - Poulos: Es médio pela espessura; Cb pela razão entre Edef da ponta e Edef médio do fuste; I = I0·Rk·Rh·Rv; depois de Rsy, reta até
   su = sy + I·Rb/(β·d·Es) + (Ru − Rsy)·l/(A·Ep), com Ru = ηg·(Rs + Rb); se Rsy passa de Ru, a curva para em Ru. Seção quadrada: d é o do

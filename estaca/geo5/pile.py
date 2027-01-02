@@ -382,7 +382,7 @@ def cargas_geo5(c):
     if not c["cabeca_sem_giro"]:
         return c["cargas"]
     from .. import calculo
-    r = {q["carga"]: q for q in calculo.calcular(c)["horizontal"]["cargas"]}
+    r = {q["carga"]: q for q in calculo.calcular(c, como_geo5=True)["horizontal"]["cargas"]}
     return [{**q, "My": round(-r[q["nome"]]["x"]["M"][0], 2) + 0.0, "Mx": round(r[q["nome"]]["y"]["M"][0], 2) + 0.0} for q in c["cargas"]]
 
 

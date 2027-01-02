@@ -61,10 +61,16 @@ def assentamento(c, v, s, Ep, como_geo5=False):
     return {**{k: x for k, x in cv.items() if not callable(x)}, "cargas": cg, "pontos": pts}
 
 
-def lateral(c, s, Ep):
+def kh_do_acabado(c):
+    """Há escavação e kh cresce com a profundidade em alguma camada: o resultado difere da regra do GEO5."""
+    m = c["modelo_kh"]
+    return c["geometria"]["hz"] > 0 and m in horizontal.CRESCENTES and (m != "csn" or any(not q["coesivo"] for q in c["camadas"]))
+
+
+def lateral(c, s, Ep, como_geo5=False):
     out = []
     g, arm, mt = c["geometria"], c["armadura"], c["material"]
-    diag = concreto.diagrama(s, arm, mt["fck"], mt["fyk"], c["gama_c"], c["gama_sa"])
+    diag = concreto.diagrama(s, arm, mt["fck"], mt["fyk"], c["gama_c"], c["gama_sa"], como_geo5=como_geo5)
     est = {"fi": arm["estribo_fi"], "s": arm["estribo_s"] / 1000} if arm["estribo_fi"] and arm["estribo_s"] else None
     perfil = lambda z: vertical.camada(c, z)  # noqa: E731
     for q in c["cargas"]:
@@ -74,7 +80,7 @@ def lateral(c, s, Ep):
                                                                     "I": s["altura"] * s["largura"] ** 3 / 12}
             # no GEO5, momento positivo com força positiva alivia a flexão: gira a cabeça contra o sentido da força
             r[eixo] = horizontal.calcular(c["modelo_kh"], perfil, g, se, Ep, H, -M if eixo == "x" else M, limites=[cm["z_topo"] for cm in c["camadas"]],
-                                          base_engastada=c["base_engastada"], cabeca_sem_giro=c["cabeca_sem_giro"])
+                                          base_engastada=c["base_engastada"], cabeca_sem_giro=c["cabeca_sem_giro"], como_geo5=como_geo5)
         u = max(math.hypot(a, b) for a, b in zip(r["x"]["u"], r["y"]["u"]))
         V = max(math.hypot(a, b) for a, b in zip(r["x"]["V"], r["y"]["V"]))
         Mr = [math.hypot(a, b) for a, b in zip(r["x"]["M"], r["y"]["M"])]
@@ -92,15 +98,16 @@ def lateral(c, s, Ep):
 
 
 def calcular(c, como_geo5=False):
-    """como_geo5: só para a comparação; no peso próprio e no recalque o tubo entra como maciço, que é a regra do GEO5."""
+    """como_geo5: só para a comparação, com as regras do GEO5: tubo maciço no peso próprio e no recalque, ponta do NAVFAC sem o limite
+    de 20 diâmetros, kh crescente a partir do terreno original e concreto sem o redutor ηc."""
     s = C.secao(c["geometria"])
     mt = c["material"]
     Ep = mt["Ecm"] or concreto.ecm(mt["fck"])
-    v = vertical.calcular(c, s)
+    v = vertical.calcular(c, s, como_geo5)
     Wp = peso(c, s, como_geo5)
     vv = verificar_vertical(c, v, Wp)
     a = assentamento(c, v, s, Ep, como_geo5)
-    h = lateral(c, s, Ep)
+    h = lateral(c, s, Ep, como_geo5)
     ver = {"vertical": all(q["ok"] for q in vv), "recalque": all(q["ok"] for q in a["cargas"]),
            "secao": all(q["ok"] for q in h["cargas"] if "ok" in q), "deslocamento": all(q["ok_u"] for q in h["cargas"] if "ok_u" in q)}
     av = []
@@ -114,6 +121,13 @@ def calcular(c, como_geo5=False):
         av.append("Estaca tubular: o app usa a área real da parede no peso próprio e no recalque. O GEO5 usa a estaca maciça, com peso de "
                   + f"{s['A_base'] / s['A']:.1f}".replace(".", ",") + " vezes o da parede"
                   + ("; na tração, o fator de segurança do GEO5 sai maior que o real." if any(q["tracao"] for q in vv) else "."))
+    if "z_lim" in v["base"]:
+        b = v["base"]
+        n = lambda x, k: f"{x:.{k}f}".replace(".", ",")  # noqa: E731
+        av.append(f"Ponta a {n(v['l'], 2)} m, mais de 20 diâmetros: pelo NAVFAC, a tensão na ponta fica limitada à da profundidade de {n(b['z_lim'], 2)} m, "
+                  f"{n(b['sigma'], 1)} kPa em vez de {n(b['sigma_ponta'], 1)} kPa. O GEO5 usa a tensão inteira.")
+    if kh_do_acabado(c):
+        av.append("Há escavação: o módulo de reação que cresce com a profundidade conta a partir do terreno acabado. O GEO5 conta do terreno original, e o deslocamento dele sai menor.")
     if not c["u_adm"]:
         av.append("Sem deslocamento horizontal admissível: o deslocamento é calculado, mas não é verificado.")
     if vertical.camada(c, c["geometria"]["hz"] + v["l"])["z_topo"] > c["geometria"]["hz"] + v["l"] - 1e-9:

@@ -5,13 +5,13 @@ import math
 import time
 from pathlib import Path
 
-from . import caso as C, concreto, horizontal, vertical
+from . import calculo, caso as C, concreto, horizontal, vertical
 from .caso import SEM_AGUA
 from .croquis import br
 from .documento import Documento, para_docx, para_html, para_latex, para_pdf
 
 REFS = {
-    "6118": "ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. **NBR 6118**: projeto de estruturas de concreto. Rio de Janeiro: ABNT, 2014.",
+    "6118": "ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. **NBR 6118**: projeto de estruturas de concreto. Rio de Janeiro: ABNT, 2023.",
     "bowles": "BOWLES, J. E. **Foundation analysis and design**. 5. ed. New York: McGraw-Hill, 1997.",
     "csn": "ČESKÝ NORMALIZAČNÍ INSTITUT. **ČSN 73 1004**: velkoprůměrové piloty. Praha: ČNI, 1981.",
     "fine": "FINE SPOL. S R. O. **GEO5 2024**: online help. Praha: Fine, 2024. Disponível em: https://www.finesoftware.eu/help/geo5/en/.",
@@ -109,6 +109,8 @@ def cap_vertical(d, c, r, figs):
     if b["tipo"] == "drenado":
         orig = "" if b["nome_N"] == "Np" or c["Nq"] is not None else f", da tabela do NAVFAC para φ′ = {br(vertical.camada(c, v['l'] + c['geometria']['hz'])['phi'], 1)}° e estaca {c['geometria']['tecnologia']}"
         d.p(f"Ponta na camada {b['solo']}, com σ′v = {br(b['sigma'])} kPa e {b['nome_N']} = {br(b['N'])}{orig}.")
+        if "z_lim" in b:
+            d.p(f"A ponta está a {br(v['l'])} m, mais de 20 diâmetros. O NAVFAC limita a tensão na ponta à da profundidade de 20·d = {br(b['z_lim'])} m; por isso σ′v cai de {br(b['sigma_ponta'])} para {br(b['sigma'])} kPa.")
         d.eq(rf"R_b=\sigma'_v\,N_{{{b['nome_N'][1]}}}\,A_b={tx(b['sigma'])}\cdot{tx(b['N'])}\cdot{tx(b['A'], 4)}={tx(b['Rb'])}\ kN")
     else:
         d.p(f"Ponta na camada {b['solo']}, não drenada, com cu = {br(b['cu'])} kPa e Nc = {br(b['N'])}.")
@@ -170,7 +172,7 @@ def cap_horizontal(d, c, r, figs):
     d.h(1, "Carga horizontal")
     d.h(2, "Modelo e esforços")
     d.p("A estaca é uma viga sobre molas horizontais (modelo de Winkler), calculada por elementos finitos, com nós nos limites das camadas e pelo menos 120 trechos. Em cada trecho o módulo de reação kh é constante. "
-        + ("A profundidade z de kh conta a partir do terreno original, como no GEO5. " if c["geometria"]["hz"] and c["modelo_kh"] in ("linear", "csn", "matlock") else "") +
+        + ("A profundidade z de kh conta a partir do terreno acabado, porque o solo escavado não confina a estaca. " if calculo.kh_do_acabado(c) else "") +
         f"Modelo de kh: {horizontal.MODELOS[c['modelo_kh']]}.")
     d.eq(r"E_p\,I_p\,\frac{d^4u}{dz^4}+k_h\,d\,u=0")
     d.eq(EQ_KH[c["modelo_kh"]])
@@ -185,7 +187,7 @@ def cap_horizontal(d, c, r, figs):
             if "ok_u" in q:
                 d.p(f"{q['carga']}: deslocamento de {br(q['u'], 1)} mm, contra o admissível de {br(c['u_adm'], 1)} mm: **{ok(q['ok_u'])}**.")
     d.h(2, "Seção de concreto armado")
-    d.p("Flexão composta e cortante pela NBR 6118. No concreto, bloco retangular de tensões (17.2.2-e)" + (", com 0,9·0,85·fcd porque a seção circular estreita para a borda comprimida" if s["tipo"] == "circular" else ", com 0,85·fcd; a seção quadrada é verificada na diagonal, a direção mais fraca, como no GEO5") + "; no aço, patamar em fyd. A resistência à flexão com N é tomada na reta que liga a origem ao ponto da carga (excentricidade constante).")
+    d.p("Flexão composta e cortante pela NBR 6118. No concreto, bloco retangular de tensões (17.2.2-e)" + f", αc = {br(concreto.bloco(mt['fck'], False, True)[1], 3)}" + (f", com o redutor ηc = (40/fck)^(1/3) = {br(concreto.eta_c(mt['fck']), 3)}, para concreto acima de 40 MPa (8.2.10.1)" if mt["fck"] > 40 else "") + (", com tensão de 0,9·αc·ηc·fcd porque a seção circular estreita para a borda comprimida" if s["tipo"] == "circular" else ", com tensão de αc·ηc·fcd; a seção quadrada é verificada na diagonal, a direção mais fraca, como no GEO5") + "; no aço, patamar em fyd. A resistência à flexão com N é tomada na reta que liga a origem ao ponto da carga (excentricidade constante).")
     d.eq(rf"f_{{cd}}=\frac{{{tx(mt['fck'], 0)}}}{{{tx(c['gama_c'])}}}={tx(mt['fck'] / c['gama_c'])}\ MPa\qquad f_{{yd}}=\frac{{{tx(mt['fyk'], 0)}}}{{{tx(c['gama_sa'])}}}={tx(mt['fyk'] / c['gama_sa'])}\ MPa")
     pj = [q for q in h if q["tipo"] == "design"]
     d.tab(["Carga", "NSd (kN)", "MSd (kN·m)", "NRd (kN)", "MRd (kN·m)", "Uso"], [[q["carga"], br(q["N"]), br(q["M"]), br(q["R_NM"][0]), br(q["R_NM"][1]), br(100 * q["uso_flexao"], 1) + " %"] for q in pj], titulo="Flexão composta")

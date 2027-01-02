@@ -15,6 +15,9 @@ ALFA_CU = (0, 12, 24, 48, 96, 192)
 ALFA = {"concreto": (1.0, 1.0, .96, .75, .48, .33), "aco": (1.0, 1.0, .92, .70, .36, .19)}
 
 
+K_PONTA = 20.0           # NAVFAC DM 7.2, cap. 5, figura 1: com D > 20B, a σ′v na ponta fica limitada à de D = 20B
+
+
 def nq(phi, tecnologia):
     return float(np.interp(phi, NQ_PHI, NQ[tecnologia]))
 
@@ -63,8 +66,9 @@ def _trechos(c, l, dc):
     return [(a, b) for a, b in zip(pts, pts[1:]) if b - a > 1e-9]
 
 
-def calcular(c, sec):
-    """sec: seção (d, A_base, perimetro). Devolve Rs, Rb e o passo a passo por trecho."""
+def calcular(c, sec, como_geo5=False):
+    """sec: seção (d, A_base, perimetro). Devolve Rs, Rb e o passo a passo por trecho.
+    como_geo5: só para a comparação; a ponta drenada do NAVFAC usa a tensão inteira, sem o limite de 20 diâmetros."""
     g, m, lr = c["geometria"], c["metodo"], []
     l = g["l"] - g["h"]                                   # trecho enterrado (Pile head offset h: cabeça acima do terreno)
     dc = c["kdc"] * sec["d"] if m == "navfac" else None
@@ -92,6 +96,9 @@ def calcular(c, sec):
     base = {"solo": cb["nome"], "sigma": tensao(c, l), "tipo": "drenado"}
     if m == "navfac" and cb["drenado"]:
         base["N"], base["nome_N"] = c["Nq"] if c["Nq"] is not None else nq(cb["phi"], g["tecnologia"]), "Nq"
+        base["sigma_ponta"], zl = base["sigma"], K_PONTA * sec["d"]
+        if l > zl + 1e-9 and not como_geo5:
+            base["z_lim"], base["sigma"] = zl, tensao(c, zl)
         base["q"] = base["N"] * base["sigma"]
     elif m == "effective":
         base["N"], base["nome_N"] = c["Np"], "Np"

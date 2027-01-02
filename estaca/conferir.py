@@ -10,14 +10,17 @@ TOL, TOL_RECALQUE = 1.0, 3.0            # %; o recalque sai de ábacos, lidos po
 
 
 def comparar(c, r, geo):
-    """O GEO5 trata a estaca tubular como maciça no peso próprio e no recalque. Para ela, a coluna do app nesta comparação é refeita
-    com a mesma regra; o dimensionamento e a memória seguem com a área real da parede."""
+    """A coluna do app é refeita com as regras do GEO5 (ver calculo.calcular); o dimensionamento e a memória seguem com as do app."""
     tubo = bool(r["secao"]["di"])
     gamas = (c["gama_c"], c["gama_sa"])
     if gamas != GAMA_GEO5:
         c = {**c, "gama_c": GAMA_GEO5[0], "gama_sa": GAMA_GEO5[1]}
-    if tubo or gamas != GAMA_GEO5:
-        r = calculo.calcular(c, como_geo5=tubo)
+    regras = [t for t, x in (("estaca tubular maciça no peso próprio e no recalque, e não a área real da parede", tubo),
+                             ("ponta do NAVFAC com a tensão inteira, sem o limite de 20 diâmetros", "z_lim" in r["vertical"]["base"]),
+                             ("kh crescente contado do terreno original, e não do acabado", calculo.kh_do_acabado(c)),
+                             ("concreto acima de 40 MPa sem o redutor ηc", c["material"]["fck"] > 40)) if x]
+    if regras or gamas != GAMA_GEO5:
+        r = calculo.calcular(c, como_geo5=True)
     linhas, fora = [], []
 
     def par(nome, a, b, casas=2, abs_=0.02, tol=TOL):
@@ -68,5 +71,5 @@ def comparar(c, r, geo):
             par("Taxa de armadura (%)", 100 * pj[0]["taxa"]["rho"], geo["rho"], 3, 0.0015)
     return {"linhas": linhas, "fora": fora, "confere": not fora,
             "nota": f"Tolerância de {TOL:.0f} % ou do arredondamento do relatório do GEO5; {TOL_RECALQUE:.0f} % na curva de recalque, que sai de ábacos."
-            + (" Nesta comparação o app usa a regra do GEO5, estaca tubular maciça no peso próprio e no recalque; o dimensionamento usa a área real da parede, por isso alguns valores diferem dos do resto da memória." if tubo else "")
+            + (" Nesta comparação o app segue as regras do GEO5: " + "; ".join(regras) + ". Por isso alguns valores diferem dos do resto da memória." if regras else "")
             + ("" if gamas == GAMA_GEO5 else " O GEO5, na configuração Brasil, usa γc = 1,40 e γs = 1,15 em qualquer estaca; nesta comparação a seção foi refeita com esses valores, e a verificação usa os informados.")}
