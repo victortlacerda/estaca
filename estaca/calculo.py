@@ -108,6 +108,8 @@ def calcular(c, como_geo5=False):
         av.append("Sem carga de serviço (Service): o recalque da estaca não foi verificado.")
     if a["fora"]:
         av.append("Recalque: " + ", ".join(a["fora"]) + " fora da faixa em que a leitura dos ábacos foi conferida com o GEO5 (l/d de 3 a 40, K de 100 a 10000, Eb/Ef até 20).")
+    if c["geometria"]["tecnologia"] == "escavada" and c["gama_c"] < 1.6:
+        av.append(f"γc = {c['gama_c']:.2f}".replace(".", ",") + " vale só para estaca pré-moldada. A NBR 6122 pede mais para estaca moldada no solo: de 1,6 (raiz) a 3,1 (escavada sem fluido, C25) ou 5,0 (C40).")
     if s["di"]:
         av.append("Estaca tubular: o app usa a área real da parede no peso próprio e no recalque. O GEO5 usa a estaca maciça, com peso de "
                   + f"{s['A_base'] / s['A']:.1f}".replace(".", ",") + " vezes o da parede"
