@@ -236,6 +236,14 @@ else:
         pg.click("#pasteGo")
         e4 = pg.evaluate("__app.S.elementos.at(-1)")
         checar(pg.evaluate("__app.S.elementos.length") == 4 and (e4["D"], e4["comp"], e4["ztopo"], e4["grupo"]) == (0.5, 14, -1.2, "B4"), "exemplo colado")
+        guardado = pg.evaluate("JSON.stringify(__app.contrato())")
+        pg.evaluate("t => __app.importarColado(t)", "nome\tx\ty\tD\tcomp\nU1\t-612350,125\t7801208,125\t0,5\t14")
+        for larg in (1000, 1400):
+            pg.set_viewport_size({"width": larg, "height": 900})
+            cortados = pg.evaluate("""[...document.querySelectorAll("#tbody input")].filter(i => i.scrollWidth > i.clientWidth).map(i => i.value)""")
+            checar("7801208.125" in pg.evaluate("[...document.querySelectorAll('#tbody input')].map(i => i.value)") and not cortados,
+                   f"coordenadas UTM inteiras na tabela, janela de {larg} px {cortados}")
+        pg.evaluate("c => __app.carregarContrato(JSON.parse(c))", guardado)
         pg.keyboard.press("Escape")
         pg.evaluate("document.activeElement.blur()")
         pg.keyboard.press("s")
