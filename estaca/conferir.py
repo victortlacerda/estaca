@@ -5,6 +5,7 @@ import math
 
 from . import calculo
 
+GAMA_GEO5 = (1.4, 1.15)                 # γc e γs da configuração Brasil do GEO5 (NBR 6118)
 TOL, TOL_RECALQUE = 1.0, 3.0            # %; o recalque sai de ábacos, lidos ponto a ponto dos dois lados
 
 
@@ -12,8 +13,11 @@ def comparar(c, r, geo):
     """O GEO5 trata a estaca tubular como maciça no peso próprio e no recalque. Para ela, a coluna do app nesta comparação é refeita
     com a mesma regra; o dimensionamento e a memória seguem com a área real da parede."""
     tubo = bool(r["secao"]["di"])
-    if tubo:
-        r = calculo.calcular(c, como_geo5=True)
+    gamas = (c["gama_c"], c["gama_sa"])
+    if gamas != GAMA_GEO5:
+        c = {**c, "gama_c": GAMA_GEO5[0], "gama_sa": GAMA_GEO5[1]}
+    if tubo or gamas != GAMA_GEO5:
+        r = calculo.calcular(c, como_geo5=tubo)
     linhas, fora = [], []
 
     def par(nome, a, b, casas=2, abs_=0.02, tol=TOL):
@@ -64,4 +68,5 @@ def comparar(c, r, geo):
             par("Taxa de armadura (%)", 100 * pj[0]["taxa"]["rho"], geo["rho"], 3, 0.0015)
     return {"linhas": linhas, "fora": fora, "confere": not fora,
             "nota": f"Tolerância de {TOL:.0f} % ou do arredondamento do relatório do GEO5; {TOL_RECALQUE:.0f} % na curva de recalque, que sai de ábacos."
-            + (" Nesta comparação o app usa a regra do GEO5, estaca tubular maciça no peso próprio e no recalque; o dimensionamento usa a área real da parede, por isso alguns valores diferem dos do resto da memória." if tubo else "")}
+            + (" Nesta comparação o app usa a regra do GEO5, estaca tubular maciça no peso próprio e no recalque; o dimensionamento usa a área real da parede, por isso alguns valores diferem dos do resto da memória." if tubo else "")
+            + ("" if gamas == GAMA_GEO5 else " O GEO5, na configuração Brasil, usa γc = 1,40 e γs = 1,15 em qualquer estaca; nesta comparação a seção foi refeita com esses valores, e a verificação usa os informados.")}

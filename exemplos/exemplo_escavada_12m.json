@@ -9,6 +9,6 @@
  "cargas": [{"nome": "Carga de projeto", "tipo": "design", "N": 1000, "Mx": 0, "My": 120, "Hx": 85, "Hy": 0},
             {"nome": "Carga de serviço", "tipo": "service", "N": 800, "Mx": 0, "My": 80, "Hx": 60, "Hy": 0}],
  "kdc": 1.0, "Nq": null, "Nc": null, "Np": 30, "slim": 25.0, "u_adm": 10.0,
- "material": {"gamma": 25.0, "fck": 25, "fyk": 500}, "gama_c": 1.4, "gama_sa": 1.15,
+ "material": {"gamma": 25.0, "fck": 25, "fyk": 500}, "gama_c": 3.1, "gama_sa": 1.15,
  "armadura": {"n": 18, "fi": 16.0, "cob": 60.0}
 }
