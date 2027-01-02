@@ -217,7 +217,7 @@ def criar_handler(trabalho, chave, porta):
             if not self._autorizado():
                 return self._json({"erro": "recarregue a página"}, 403)
             if u.path == "/api/info":
-                tem = bool(senha_de({}, trabalho))
+                tem = bool(senha_informada({}, trabalho))
                 return self._json({"tem_senha": tem, "exe": achar_plaxis(), "casos": listar_casos()})
             if u.path == "/api/estado":
                 try:
@@ -255,7 +255,7 @@ def criar_handler(trabalho, chave, porta):
                 caso, der, av = preparar(d.get("contrato") or {})
                 if rota == "/api/conferir":
                     return self._json({"resumo": E.resumo(caso, der), "avisos": av})
-                senha = senha_de(d, trabalho)
+                senha = senha_informada(d, trabalho)
                 if not senha:
                     raise ValueError("digite a senha do servidor de scripts do PLAXIS 3D")
                 ok = trabalho.iniciar(caso, der, av, porta_valida(d), str(senha), not d.get("so_montar"))
@@ -264,7 +264,7 @@ def criar_handler(trabalho, chave, porta):
                 exe = d.get("exe") or achar_plaxis()
                 if not exe or not Path(exe).is_file() or not re.search(r"input[^\\/]*\.exe$", exe, re.I):
                     raise ValueError("não achei o PLAXIS 3D Input; informe o caminho do executável")
-                senha = senha_de(d, trabalho)
+                senha = senha_informada(d, trabalho)
                 if not senha:
                     raise ValueError("digite a senha que o servidor de scripts vai usar")
                 donos = api.donos_da_porta(porta_valida(d))
@@ -294,7 +294,7 @@ def porta_valida(d):
     return p
 
 
-def senha_de(d, trabalho):
+def senha_informada(d, trabalho):
     """Digitada na tela, usada antes neste processo, PLAXIS_PASSWORD ou o arquivo de senha, nesta ordem."""
     return d.get("senha") or trabalho.senha or os.environ.get("PLAXIS_PASSWORD") or arquivo_senha()
 
