@@ -74,6 +74,7 @@ números; com quedas seguidas, saiu INCOMPLETO. Quando o Output não reabre, o P
 | Arquivo ou planilha antiga com sapatas: entram só as estacas, com aviso | testado no navegador |
 | Até seis camadas, estaca isolada, grupo com bloco (placa), carga em passos e leitura dos resultados | rodou no PLAXIS 3D real |
 | Outros modelos de solo: Hardening Soil, HS small, Soft Soil, Modified Cam-Clay e Linear Elastic; drenado ou não drenado A | rodou no PLAXIS 3D real, com solo fictício |
+| Uso pela tela, do exemplo ao resultado | passou no PLAXIS 3D real, em 02/01/2027 |
 | Atrito lateral e ponta a partir de q_s e q_b; módulo do concreto pela NBR 6118; peso descontado do solo | contas conferidas à mão |
 | Resultados até o ponto de parada, quando o solo rompe antes do fim | testado com PLAXIS simulado |
 
@@ -81,11 +82,9 @@ números; com quedas seguidas, saiu INCOMPLETO. Quando o Output não reabre, o P
 
 ## O que falta
 
-1. **Rodar pela interface no PLAXIS 3D real**: até agora as rodadas foram pela linha de comando.
-   O arquivo está pronto: `locacao_solo_ficticio_interface.json`.
-2. **Conferir no PLAXIS real** o botão Abrir o PLAXIS 3D e a recusa quando o PLAXIS 2D está na porta. A proteção já deixou passar o 3D de verdade; a recusa só foi testada com respostas simuladas.
-3. **Comparar com um caso conhecido**, como prova de carga ou o próprio cálculo do GEO5 desta pasta.
-4. **Conversão de DWG** (`utilitarios_plaxis3d/dwg_para_dxf.bat`): precisa do ODA File Converter e ainda não foi testada.
+1. **Conferir no PLAXIS real** o botão Abrir o PLAXIS 3D e a recusa quando o PLAXIS 2D está na porta. A proteção já deixou passar o 3D de verdade; a recusa só foi testada com respostas simuladas.
+2. **Comparar com um caso conhecido**, como prova de carga ou o próprio cálculo do GEO5 desta pasta.
+3. **Conversão de DWG** (`utilitarios_plaxis3d/dwg_para_dxf.bat`): precisa do ODA File Converter e ainda não foi testada.
 
 Ainda não faz: carga horizontal ou momento, estaca inclinada ou não circular, bloco como volume, efeito de instalação, atrito
 "Layer dependent" ou multilinear, ligação com o caso do GEO5 e memória de cálculo.
