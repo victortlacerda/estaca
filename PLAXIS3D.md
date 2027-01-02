@@ -74,7 +74,7 @@ números; com quedas seguidas, saiu INCOMPLETO. Quando o Output não reabre, o P
 | Arquivo ou planilha antiga com sapatas: entram só as estacas, com aviso | testado no navegador |
 | Até seis camadas, estaca isolada, grupo com bloco (placa), carga em passos e leitura dos resultados | rodou no PLAXIS 3D real |
 | Outros modelos de solo: Hardening Soil, HS small, Soft Soil, Modified Cam-Clay e Linear Elastic; drenado ou não drenado A | rodou no PLAXIS 3D real, com solo fictício |
-| Uso pela tela, do exemplo ao resultado | passou no PLAXIS 3D real, em 02/01/2027 |
+| Uso pela tela, do exemplo ao resultado | passou no PLAXIS 3D real, em 02/01/2027, com solo fictício |
 | Atrito lateral e ponta a partir de q_s e q_b; módulo do concreto pela NBR 6118; peso descontado do solo | contas conferidas à mão |
 | Resultados até o ponto de parada, quando o solo rompe antes do fim | testado com PLAXIS simulado |
 
@@ -82,7 +82,7 @@ números; com quedas seguidas, saiu INCOMPLETO. Quando o Output não reabre, o P
 
 ## O que falta
 
-1. **Conferir no PLAXIS real** o botão Abrir o PLAXIS 3D e a recusa quando o PLAXIS 2D está na porta. A proteção já deixou passar o 3D de verdade; a recusa só foi testada com respostas simuladas.
+1. **Conferir no PLAXIS real** o `PROGRAMA_PLAXIS3D.bat`, a senha digitada na tela, o botão Abrir o PLAXIS 3D e a recusa quando o PLAXIS 2D está na porta. A proteção já deixou passar o 3D de verdade; a recusa só foi testada com respostas simuladas.
 2. **Comparar com um caso conhecido**, como prova de carga ou o próprio cálculo do GEO5 desta pasta.
 3. **Conversão de DWG** (`utilitarios_plaxis3d/dwg_para_dxf.bat`): precisa do ODA File Converter e ainda não foi testada.
 
@@ -91,8 +91,8 @@ Ainda não faz: carga horizontal ou momento, estaca inclinada ou não circular, 
 
 ## Casos com os outros modelos de solo
 
-Todos em `exemplos/plaxis3d/`, com **solo fictício**: só testam o programa e não servem para projeto. Os nove primeiros rodaram no PLAXIS real; o da
-interface ainda não.
+Todos em `exemplos/plaxis3d/`, com **solo fictício**: só testam o programa e não servem para projeto. Todos rodaram no PLAXIS real: os nove primeiros
+pela linha de comando e o da interface pela tela.
 Os oito primeiros têm a mesma estaca (D 0,5 m, L 15 m, 700 kN) e as mesmas camadas de cima e de baixo; só muda a do meio, de 2 a 12 m.
 
 | Arquivo | Camada do meio |
@@ -129,6 +129,15 @@ Resultados no PLAXIS 3D 24.02.00.1144, em 26/12/2026, com 700 kN na estaca:
   com OCR 2, dão 0,873 no HS small e 1,160 no Modified Cam-Clay. Isso também confirma o νur desses casos.
 - **Linear Elastic e Mohr-Coulomb** dão quase o mesmo recalque, 4,810 e 4,814 mm. Os dois têm o mesmo E e ν, e a estaca está a 49 % da
   resistência informada. É coerente com pouca plastificação do solo, mas os pontos plásticos não foram olhados.
+
+Pela tela, em 02/01/2027, `locacao_solo_ficticio_interface.json` rodou sem avisos do PLAXIS (600 kN por estaca, L 15 m):
+
+| Estaca | Recalque (mm) | N no topo (kN) | N na ponta (kN) | Resistência mobilizada |
+|---|---|---|---|---|
+| E1, D 0,5 m | cerca de 2,4 (lido no gráfico) | 592 | 28 | 41 % |
+| E2, D 0,6 m | 2,12 | 596 | 32 | 32 % |
+
+Nessa rodada não foram testados o `PROGRAMA_PLAXIS3D.bat` nem a digitação da senha.
 
 O que conferir numa nova rodada:
 
