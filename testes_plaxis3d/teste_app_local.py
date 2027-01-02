@@ -78,6 +78,37 @@ sem = dict(L)
 sem.pop("solo")
 checar("falta o solo" in req("/api/rodar", {"contrato": sem, "senha": "x"}, chave)[1]["erro"], "sem solo: recusa")
 checar("senha" in req("/api/rodar", {"contrato": L}, chave)[1]["erro"], "sem senha: pede a senha")
+
+# Abrir o PLAXIS 3D aceita a senha das mesmas fontes que Rodar (o executável é falso e nada é aberto)
+exe = Path(tmp.name) / "Plaxis3DInput.exe"
+exe.touch()
+abertos, abrir0, arq0, donos0 = [], S.abrir_independente, S.arquivo_senha, api.donos_da_porta
+S.abrir_independente, S.arquivo_senha, api.donos_da_porta = abertos.append, lambda: None, lambda p: []
+
+
+def abrir(**k):
+    """Devolve (resposta, tem_senha mostrado na tela, senha passada ao PLAXIS) e esquece a senha."""
+    abertos.clear()
+    tem = req("/api/info", chave=chave)[1]["tem_senha"]
+    q = req("/api/abrir_plaxis", {"exe": str(exe), "porta": 10010, **k}, chave)[1]
+    trab.senha = None
+    return q, tem, abertos[0][2].split("=", 1)[1] if abertos else None
+
+
+q, tem, usada = abrir()
+checar("digite a senha" in q["erro"] and not tem and usada is None, "abrir sem senha nenhuma: pede a senha e não abre")
+S.arquivo_senha = lambda: "do_arquivo"
+q, tem, usada = abrir()
+checar(q == {"ok": True} and tem and usada == "do_arquivo" and abertos[0][1] == "--AppServerPort=10010", "abrir com o arquivo de senha: usa a já informada")
+os.environ["PLAXIS_PASSWORD"] = "da_variavel"
+q, tem, usada = abrir()
+checar(q == {"ok": True} and tem and usada == "da_variavel", "abrir com PLAXIS_PASSWORD: usa a já informada")
+trab.senha = "de_antes"
+checar(abrir()[2] == "de_antes", "abrir depois de rodar: usa a senha daquela vez")
+trab.senha = "de_antes"
+checar(abrir(senha="digitada")[2] == "digitada", "a senha digitada na tela vale sobre as outras")
+del os.environ["PLAXIS_PASSWORD"]
+S.abrir_independente, S.arquivo_senha, api.donos_da_porta = abrir0, arq0, donos0
 checar("Soft Soil, Undrained A" in req("/api/conferir", {"contrato": L}, chave)[1]["resumo"], "conferência lista os modelos")
 
 
