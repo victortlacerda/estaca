@@ -75,6 +75,7 @@ números; com quedas seguidas, saiu INCOMPLETO. Quando o Output não reabre, o P
 | Até seis camadas, estaca isolada, grupo com bloco (placa), carga em passos e leitura dos resultados | rodou no PLAXIS 3D real |
 | Outros modelos de solo: Hardening Soil, HS small, Soft Soil, Modified Cam-Clay e Linear Elastic; drenado ou não drenado A | rodou no PLAXIS 3D real, com solo fictício |
 | Uso pela tela, do exemplo ao resultado | passou no PLAXIS 3D real, em 02/01/2027, com solo fictício |
+| Abrir o PLAXIS 3D pela tela, com a senha já configurada, e Rodar na mesma porta | passou no PLAXIS 3D real, em 02/01/2027 |
 | Atrito lateral e ponta a partir de q_s e q_b; módulo do concreto pela NBR 6118; peso descontado do solo | contas conferidas à mão |
 | Resultados até o ponto de parada, quando o solo rompe antes do fim | testado com PLAXIS simulado |
 
@@ -82,7 +83,7 @@ números; com quedas seguidas, saiu INCOMPLETO. Quando o Output não reabre, o P
 
 ## O que falta
 
-1. **Conferir no PLAXIS real** o `PROGRAMA_PLAXIS3D.bat`, a senha digitada na tela, o botão Abrir o PLAXIS 3D e a recusa quando o PLAXIS 2D está na porta. A proteção já deixou passar o 3D de verdade; a recusa só foi testada com respostas simuladas.
+1. **Conferir no PLAXIS real** o `PROGRAMA_PLAXIS3D.bat`, a senha digitada na tela e a recusa quando o PLAXIS 2D está na porta. A proteção já deixou passar o 3D de verdade; a recusa só foi testada com respostas simuladas.
 2. **Comparar com um caso conhecido**, como prova de carga ou o próprio cálculo do GEO5 desta pasta.
 3. **Conversão de DWG** (`utilitarios_plaxis3d/dwg_para_dxf.bat`): precisa do ODA File Converter e ainda não foi testada.
 
